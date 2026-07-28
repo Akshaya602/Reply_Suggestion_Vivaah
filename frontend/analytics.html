@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vivaah — Analytics</title>
+<style>
+  :root{
+    --ink:#14161c; --ink-soft:#4b4f5b; --ink-faint:#7a7e89;
+    --paper:#f2f3f5; --surface:#ffffff; --surface-2:#e9eaee; --border:#dcdee3;
+    --accent:#1f6f63; --accent-ink:#0f4038; --accent-soft:#e2eeeb;
+    --warm:#c0762b;
+    --crit:#b23b3b; --crit-soft:#f6e1e1;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --ink:#eceef1; --ink-soft:#b7bac4; --ink-faint:#828692;
+      --paper:#14161b; --surface:#1b1e25; --surface-2:#20232b; --border:#2b2f38;
+      --accent:#4fbfae; --accent-ink:#bdeee5; --accent-soft:#17302c;
+      --warm:#e2a754;
+      --crit:#e36565; --crit-soft:#331d1d;
+    }
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:-apple-system,"Segoe UI",system-ui,Roboto,Helvetica,Arial,sans-serif;
+    background:var(--paper); color:var(--ink); padding:28px 20px 60px;
+  }
+  .wrap{max-width:1000px; margin:0 auto;}
+  .top{display:flex; align-items:baseline; justify-content:space-between; margin-bottom:22px; flex-wrap:wrap; gap:8px;}
+  h1{font-size:1.3rem; margin:0;}
+  .top a{font-size:0.82rem; color:var(--ink-faint); text-decoration:none;}
+  .top a:hover{color:var(--accent-ink); text-decoration:underline;}
+
+  .kpi-row{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:24px;}
+  @media (max-width:700px){ .kpi-row{grid-template-columns:repeat(2,1fr);} }
+  .kpi{background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:14px 16px;}
+  .kpi .v{font-size:1.5rem; font-weight:700; font-variant-numeric:tabular-nums;}
+  .kpi .l{font-size:0.68rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--ink-faint); font-weight:700; margin-top:2px;}
+
+  .panel{background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin-bottom:20px;}
+  .panel h2{font-size:0.92rem; margin:0 0 12px;}
+  .panel .empty{color:var(--ink-faint); font-size:0.82rem;}
+
+  .grid-2{display:grid; grid-template-columns:1.2fr 1fr; gap:20px;}
+  @media (max-width:800px){ .grid-2{grid-template-columns:1fr;} }
+
+  table{width:100%; border-collapse:collapse; font-size:0.8rem;}
+  th{text-align:left; font-size:0.66rem; text-transform:uppercase; letter-spacing:0.04em; color:var(--ink-faint); font-weight:700; padding:6px 10px 6px 0; border-bottom:1px solid var(--border);}
+  td{padding:8px 10px 8px 0; border-bottom:1px solid var(--border); color:var(--ink-soft); font-variant-numeric:tabular-nums;}
+  td:first-child, th:first-child{color:var(--ink); font-weight:600;}
+  .rate-good{color:var(--accent-ink); font-weight:700;}
+  .rate-bad{color:var(--crit); font-weight:700;}
+  .wrap-x{overflow-x:auto;}
+
+  .chart{display:flex; align-items:flex-end; gap:5px; height:120px; padding-top:10px;}
+  .chart .bar-col{flex:1; display:flex; flex-direction:column; align-items:center; gap:4px;}
+  .chart .bar{width:100%; background:var(--accent); border-radius:3px 3px 0 0; opacity:0.85; min-height:2px;}
+  .chart .bar-label{font-size:0.6rem; color:var(--ink-faint); white-space:nowrap;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>Vivaah — Suggestion Analytics</h1>
+    <a href="/">← Back to chat</a>
+  </div>
+
+  <div class="kpi-row" id="kpiRow"></div>
+
+  <div class="grid-2">
+    <div class="panel">
+      <h2>Breakdown by feature &amp; tier</h2>
+      <div class="wrap-x"><table id="tierTable"></table></div>
+    </div>
+    <div class="panel">
+      <h2>Weekly acceptance trend</h2>
+      <div class="chart" id="trendChart"></div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="panel">
+      <h2>Retrieval pattern performance (worst first — candidates to demote)</h2>
+      <div class="wrap-x"><table id="patternTable"></table></div>
+    </div>
+    <div class="panel">
+      <h2>LLM tone performance (worst first — where prompt work helps most)</h2>
+      <div class="wrap-x"><table id="toneTable"></table></div>
+    </div>
+  </div>
+</div>
+
+<script>
+function pct(x) {
+  return (x * 100).toFixed(0) + '%';
+}
+
+function rateClass(rate) {
+  return rate >= 0.5 ? 'rate-good' : 'rate-bad';
+}
+
+function renderKpis(summary) {
+  const totalShown = summary.tier_breakdown.reduce((sum, r) => sum + r.shown, 0);
+  const totalAccepted = summary.tier_breakdown.reduce((sum, r) => sum + r.used + r.edited, 0);
+  const overallRate = totalShown ? totalAccepted / totalShown : 0;
+
+  const kpis = [
+    {v: pct(overallRate), l: 'Overall acceptance rate'},
+    {v: pct(summary.reinitiation_acceptance.acceptance_rate), l: 'Reinitiation acceptance'},
+    {v: pct(summary.safety_flag_rate.flag_rate), l: 'Safety flag rate'},
+    {v: summary.safety_flag_rate.total_generated, l: 'Suggestions generated'},
+  ];
+
+  document.getElementById('kpiRow').innerHTML = kpis.map(k => `
+    <div class="kpi"><div class="v">${k.v}</div><div class="l">${k.l}</div></div>
+  `).join('');
+}
+
+function renderTierTable(rows) {
+  const table = document.getElementById('tierTable');
+  if (rows.length === 0) {
+    table.outerHTML = '<div class="empty">No suggestions shown yet.</div>';
+    return;
+  }
+  table.innerHTML = `
+    <tr><th>Type</th><th>Tier</th><th>Shown</th><th>Used</th><th>Edited</th><th>Ignored</th><th>Acceptance</th></tr>
+    ${rows.map(r => `
+      <tr>
+        <td>${r.type}</td><td>${r.tier}</td><td>${r.shown}</td><td>${r.used}</td>
+        <td>${r.edited}</td><td>${r.ignored}</td>
+        <td class="${rateClass(r.acceptance_rate)}">${pct(r.acceptance_rate)}</td>
+      </tr>`).join('')}
+  `;
+}
+
+function renderTrendChart(weeks) {
+  const container = document.getElementById('trendChart');
+  const maxShown = Math.max(1, ...weeks.map(w => w.shown));
+  container.innerHTML = weeks.map(w => `
+    <div class="bar-col">
+      <div class="bar" style="height:${Math.max(2, (w.shown / maxShown) * 90)}px" title="${w.shown} shown, ${pct(w.acceptance_rate)} accepted"></div>
+      <div class="bar-label">${w.week_start.slice(5)}</div>
+    </div>
+  `).join('');
+}
+
+function renderPatternTable(rows) {
+  const table = document.getElementById('patternTable');
+  if (rows.length === 0) {
+    table.outerHTML = '<div class="empty">No retrieval-tier suggestions shown yet.</div>';
+    return;
+  }
+  table.innerHTML = `
+    <tr><th>Pattern</th><th>Category</th><th>Shown</th><th>Acceptance</th></tr>
+    ${rows.map(r => `
+      <tr>
+        <td>${r.text ?? r.pattern_id}</td><td>${r.category ?? '—'}</td><td>${r.shown}</td>
+        <td class="${rateClass(r.acceptance_rate)}">${pct(r.acceptance_rate)}</td>
+      </tr>`).join('')}
+  `;
+}
+
+function renderToneTable(rows) {
+  const table = document.getElementById('toneTable');
+  if (rows.length === 0) {
+    table.outerHTML = '<div class="empty">No LLM/fallback-tier suggestions shown yet.</div>';
+    return;
+  }
+  table.innerHTML = `
+    <tr><th>Tone</th><th>Shown</th><th>Acceptance</th></tr>
+    ${rows.map(r => `
+      <tr>
+        <td>${r.tone}</td><td>${r.shown}</td>
+        <td class="${rateClass(r.acceptance_rate)}">${pct(r.acceptance_rate)}</td>
+      </tr>`).join('')}
+  `;
+}
+
+(async function start() {
+  const res = await fetch('/api/analytics/summary');
+  const summary = await res.json();
+  renderKpis(summary);
+  renderTierTable(summary.tier_breakdown);
+  renderTrendChart(summary.weekly_trend);
+  renderPatternTable(summary.pattern_performance);
+  renderToneTable(summary.tone_performance);
+})();
+</script>
+</body>
+</html>

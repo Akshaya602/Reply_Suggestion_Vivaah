@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vivaah — Smart Reply demo</title>
+<style>
+  :root{
+    --ink:#14161c; --ink-soft:#4b4f5b; --ink-faint:#7a7e89;
+    --paper:#f2f3f5; --surface:#ffffff; --surface-2:#e9eaee; --border:#dcdee3;
+    --accent:#1f6f63; --accent-ink:#0f4038; --accent-soft:#e2eeeb;
+    --warm:#c0762b;
+    --crit:#b23b3b; --crit-soft:#f6e1e1;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --ink:#eceef1; --ink-soft:#b7bac4; --ink-faint:#828692;
+      --paper:#14161b; --surface:#1b1e25; --surface-2:#20232b; --border:#2b2f38;
+      --accent:#4fbfae; --accent-ink:#bdeee5; --accent-soft:#17302c;
+      --warm:#e2a754;
+      --crit:#e36565; --crit-soft:#331d1d;
+    }
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:-apple-system,"Segoe UI",system-ui,Roboto,Helvetica,Arial,sans-serif;
+    background:var(--paper); color:var(--ink); display:flex; justify-content:center; padding:24px 12px;
+  }
+  .app{width:100%; max-width:460px; display:flex; flex-direction:column; height:calc(100vh - 48px);
+       background:var(--surface); border:1px solid var(--border); border-radius:16px; overflow:hidden;
+       box-shadow:0 12px 30px -18px rgba(0,0,0,0.35);}
+
+  .head{display:flex; align-items:center; gap:10px; padding:14px 16px; border-bottom:1px solid var(--border);}
+  .avatar{width:34px; height:34px; border-radius:50%; background:linear-gradient(135deg,var(--warm),var(--accent)); flex:none;}
+  .head .name{font-weight:650; font-size:0.95rem;}
+  .head .sub{font-size:0.72rem; color:var(--ink-faint);}
+  .head-actions{margin-left:auto; display:flex; gap:8px;}
+  .settings-btn{
+    width:32px; height:32px; border-radius:50%; border:1px solid var(--border); background:var(--surface);
+    color:var(--ink-soft); cursor:pointer; font-size:1rem;
+    display:flex; align-items:center; justify-content:center; text-decoration:none;
+  }
+  .settings-btn:hover{border-color:var(--accent); color:var(--accent-ink);}
+
+  .settings-panel{display:none; padding:12px 16px; border-bottom:1px solid var(--border); background:var(--surface-2);}
+  .settings-row{display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;}
+  .settings-label{font-size:0.8rem; font-weight:650;}
+  .settings-sub{font-size:0.66rem; color:var(--ink-faint); margin-top:2px;}
+  .switch{width:36px; height:20px; border-radius:999px; background:var(--surface); border:1px solid var(--border); position:relative; cursor:pointer; flex:none;}
+  .switch i{position:absolute; top:2px; left:2px; width:14px; height:14px; border-radius:50%; background:var(--ink-faint);}
+  .switch.on{background:var(--accent-soft); border-color:var(--accent);}
+  .switch.on i{background:var(--accent); left:auto; right:2px;}
+  .tone-row{display:flex; gap:6px; margin-top:8px;}
+  .tone-chip{font-size:0.72rem; padding:6px 12px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--ink-soft); cursor:pointer;}
+  .tone-chip.active{background:var(--accent-soft); border-color:var(--accent); color:var(--accent-ink);}
+
+  .sim-panel{padding:10px 14px; border-bottom:1px solid var(--border); background:var(--surface-2);}
+  .sim-panel .label{font-size:0.68rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--ink-faint); font-weight:700; margin-bottom:8px;}
+  .sim-quicks{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;}
+  .sim-quicks button{
+    font-size:0.72rem; padding:6px 10px; border-radius:8px; border:1px solid var(--border);
+    background:var(--surface); color:var(--ink-soft); cursor:pointer;
+  }
+  .sim-quicks button:hover{border-color:var(--accent); color:var(--accent-ink);}
+  .sim-custom{display:flex; gap:6px;}
+  .sim-custom input{flex:1; font-size:0.78rem; padding:7px 10px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--ink);}
+  .sim-custom button{font-size:0.72rem; padding:7px 12px; border-radius:8px; border:none; background:var(--warm); color:#1a1206; font-weight:700; cursor:pointer;}
+  .trigger-quiet{
+    margin-top:8px; font-size:0.72rem; padding:6px 10px; border-radius:8px; border:1px dashed var(--warm);
+    background:transparent; color:var(--warm); cursor:pointer; font-weight:600;
+  }
+  .trigger-quiet:hover{background:var(--warm); color:#1a1206;}
+
+  .chat-body{flex:1; overflow-y:auto; padding:14px 16px; display:flex; flex-direction:column; gap:8px;}
+  .bubble{max-width:78%; padding:9px 12px; border-radius:14px; font-size:0.85rem; line-height:1.4;}
+  .bubble.in{background:var(--surface-2); color:var(--ink); align-self:flex-start; border-bottom-left-radius:4px;}
+  .bubble.out{background:var(--accent); color:#fff; align-self:flex-end; border-bottom-right-radius:4px;}
+  .empty-hint{color:var(--ink-faint); font-size:0.8rem; text-align:center; margin-top:20px;}
+
+  .chip-row{display:none; gap:6px; padding:10px 14px 0; overflow-x:auto;}
+  .chip{
+    flex:none; font-size:0.76rem; padding:8px 12px; border-radius:16px; background:var(--surface);
+    border:1px solid var(--accent); color:var(--accent-ink); font-weight:600; cursor:pointer; white-space:nowrap;
+  }
+  .chip:hover{background:var(--accent-soft);}
+  .chip.loading{border-color:var(--border); color:var(--ink-faint); cursor:default;}
+  .chip.dismiss{border-color:var(--crit); color:var(--crit); background:var(--crit-soft);}
+  .chip.empty-note{border-style:dashed; color:var(--ink-faint); cursor:default;}
+
+  .renudge-card{
+    display:none; margin:10px 14px 0; padding:14px; border-radius:14px; border:1px solid var(--warm);
+    background:var(--surface-2);
+  }
+  .renudge-title{font-weight:700; font-size:0.9rem; margin-bottom:4px;}
+  .renudge-copy{font-size:0.76rem; color:var(--ink-soft); margin-bottom:10px;}
+  .renudge-chips{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;}
+  .renudge-chips button{
+    font-size:0.74rem; padding:7px 11px; border-radius:14px; border:1px solid var(--warm);
+    background:var(--surface); color:var(--warm); font-weight:600; cursor:pointer;
+  }
+  .renudge-chips button:hover{background:var(--warm); color:#1a1206;}
+  .renudge-dismiss{font-size:0.7rem; color:var(--ink-faint); background:none; border:none; cursor:pointer; text-decoration:underline; padding:0;}
+
+  .composer{display:flex; gap:8px; padding:12px 14px; border-top:1px solid var(--border);}
+  .composer input{
+    flex:1; font-size:0.88rem; padding:10px 12px; border-radius:20px; border:1px solid var(--border);
+    background:var(--surface-2); color:var(--ink);
+  }
+  .composer button{
+    width:40px; height:40px; border-radius:50%; border:none; background:var(--accent); color:#fff;
+    font-size:1rem; cursor:pointer; flex:none;
+  }
+  .composer button:disabled{opacity:0.5; cursor:default;}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="head">
+    <div class="avatar"></div>
+    <div>
+      <div class="name" id="matchName">Loading…</div>
+      <div class="sub">Smart Reply demo</div>
+    </div>
+    <div class="head-actions">
+      <a class="settings-btn" href="/analytics" title="Analytics">📊</a>
+      <button class="settings-btn" id="settingsBtn" title="Settings">⚙️</button>
+    </div>
+  </div>
+
+  <div class="settings-panel" id="settingsPanel">
+    <div class="settings-row">
+      <div>
+        <div class="settings-label">Reply suggestions</div>
+        <div class="settings-sub">Chips when you get a new message</div>
+      </div>
+      <div class="switch" id="toggleReplies"><i></i></div>
+    </div>
+    <div class="settings-row">
+      <div>
+        <div class="settings-label">Conversation nudges</div>
+        <div class="settings-sub">The "gone quiet" reinitiation card</div>
+      </div>
+      <div class="switch" id="toggleNudges"><i></i></div>
+    </div>
+    <div class="settings-label">Reply tone</div>
+    <div class="tone-row" id="toneRow">
+      <button class="tone-chip" data-tone="warm">Warm</button>
+      <button class="tone-chip" data-tone="formal">Formal</button>
+      <button class="tone-chip" data-tone="casual">Casual</button>
+    </div>
+  </div>
+
+  <div class="sim-panel">
+    <div class="label">Simulate a message from her</div>
+    <div class="sim-quicks" id="simQuicks"></div>
+    <div class="sim-custom">
+      <input id="simInput" type="text" placeholder="Or type a custom message as her…">
+      <button id="simSend">Send as her</button>
+    </div>
+    <button class="trigger-quiet" id="triggerQuiet">🌙 Simulate: conversation gone quiet</button>
+  </div>
+
+  <div class="chat-body" id="chatBody">
+    <div class="empty-hint">No messages yet — try one of the simulated messages above.</div>
+  </div>
+
+  <div class="chip-row" id="chipRow"></div>
+
+  <div class="renudge-card" id="renudgeCard">
+    <div class="renudge-title">Still there?</div>
+    <div class="renudge-copy" id="renudgeCopy"></div>
+    <div class="renudge-chips" id="renudgeChips"></div>
+    <button class="renudge-dismiss" id="renudgeDismiss">Not now</button>
+  </div>
+
+  <div class="composer">
+    <input id="composerInput" type="text" placeholder="Type your reply…">
+    <button id="composerSend">➤</button>
+  </div>
+</div>
+
+<script>
+const QUICK_MESSAGES = [
+  "thanks so much!",
+  "haha same",
+  "I've been really into trekking lately, went to the Sahyadris last weekend!",
+  "So you're a cardiologist in Mumbai, right?",
+];
+
+let context = null;
+let currentSuggestions = [];
+let currentSettings = null;
+
+async function api(path, options) {
+  const res = await fetch(path, options);
+  if (!res.ok) throw new Error(`${path} -> ${res.status}`);
+  return res.json();
+}
+
+function bubbleEl(text, direction) {
+  const el = document.createElement('div');
+  el.className = 'bubble ' + direction;
+  el.textContent = text;
+  return el;
+}
+
+function appendBubble(text, direction) {
+  const container = document.getElementById('chatBody');
+  const hint = container.querySelector('.empty-hint');
+  if (hint) hint.remove();
+  container.appendChild(bubbleEl(text, direction));
+  container.scrollTop = container.scrollHeight;
+}
+
+async function loadHistory() {
+  const messages = await api(`/api/matches/${context.match_id}/messages`);
+  const container = document.getElementById('chatBody');
+  container.innerHTML = '';
+  if (messages.length === 0) {
+    container.innerHTML = '<div class="empty-hint">No messages yet — try one of the simulated messages above.</div>';
+    return;
+  }
+  for (const m of messages) {
+    container.appendChild(bubbleEl(m.text, m.sender_id === context.you.id ? 'out' : 'in'));
+  }
+  container.scrollTop = container.scrollHeight;
+}
+
+function showChipLoading() {
+  const row = document.getElementById('chipRow');
+  row.style.display = 'flex';
+  row.innerHTML = '<div class="chip loading">Thinking of replies…</div>';
+}
+
+function clearChips() {
+  currentSuggestions = [];
+  const row = document.getElementById('chipRow');
+  row.style.display = 'none';
+  row.innerHTML = '';
+  const card = document.getElementById('renudgeCard');
+  if (card) card.style.display = 'none';
+}
+
+function renderChips(suggestions, tier) {
+  currentSuggestions = suggestions;
+  const row = document.getElementById('chipRow');
+  row.innerHTML = '';
+
+  if (suggestions.length === 0) {
+    row.style.display = 'flex';
+    const message = tier === 'disabled'
+      ? 'Reply suggestions are turned off — check settings ⚙️'
+      : 'No safe suggestions for that one — try replying yourself.';
+    row.innerHTML = `<div class="chip empty-note">${message}</div>`;
+    return;
+  }
+
+  row.style.display = 'flex';
+  for (const s of suggestions) {
+    const chip = document.createElement('button');
+    chip.className = 'chip';
+    chip.textContent = s.text;
+    chip.onclick = () => useSuggestion(s);
+    row.appendChild(chip);
+  }
+  const dismiss = document.createElement('button');
+  dismiss.className = 'chip dismiss';
+  dismiss.textContent = '✕ Dismiss';
+  dismiss.onclick = dismissChips;
+  row.appendChild(dismiss);
+}
+
+function useSuggestion(suggestion) {
+  const input = document.getElementById('composerInput');
+  input.value = suggestion.text;
+  input.dataset.suggestionId = suggestion.id;
+  input.dataset.suggestionOriginal = suggestion.text;
+  input.focus();
+}
+
+async function sendFeedback(suggestionId, action) {
+  try {
+    await api(`/api/suggestions/${suggestionId}/feedback`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({action}),
+    });
+  } catch (e) { console.error('feedback failed', e); }
+}
+
+async function dismissChips() {
+  for (const s of currentSuggestions) await sendFeedback(s.id, 'ignored');
+  clearChips();
+}
+
+async function triggerReinitiation() {
+  clearChips();
+  try {
+    const result = await api('/api/demo/trigger-reinitiation', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({match_id: context.match_id, recipient_id: context.you.id}),
+    });
+    renderRenudgeCard(result.suggestions, result.tier);
+  } catch (e) {
+    console.error(e);
+  }
+}
+
+function renderRenudgeCard(suggestions, tier) {
+  currentSuggestions = suggestions;
+  const card = document.getElementById('renudgeCard');
+  const chipsRow = document.getElementById('renudgeChips');
+  const copy = document.getElementById('renudgeCopy');
+  chipsRow.innerHTML = '';
+
+  if (suggestions.length === 0) {
+    copy.textContent = tier === 'disabled'
+      ? 'Conversation nudges are turned off — check settings ⚙️'
+      : 'No safe topic ideas came up this time — try again later.';
+    card.style.display = 'block';
+    return;
+  }
+
+  copy.textContent = "It's been a while since you two talked. Here's something you could bring up:";
+  for (const s of suggestions) {
+    const btn = document.createElement('button');
+    btn.textContent = s.text;
+    btn.onclick = () => useRenudgeSuggestion(s);
+    chipsRow.appendChild(btn);
+  }
+  card.style.display = 'block';
+}
+
+function useRenudgeSuggestion(suggestion) {
+  useSuggestion(suggestion);
+  document.getElementById('renudgeCard').style.display = 'none';
+}
+
+async function dismissRenudgeCard() {
+  for (const s of currentSuggestions) await sendFeedback(s.id, 'ignored');
+  clearChips();
+}
+
+async function simulateIncoming(text) {
+  if (!text) return;
+  clearChips();
+  appendBubble(text, 'in');
+  showChipLoading();
+  try {
+    const result = await api('/api/messages', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({match_id: context.match_id, sender_id: context.match.id, text, want_suggestions: true}),
+    });
+    renderChips(result.suggestions, result.tier);
+  } catch (e) {
+    console.error(e);
+    clearChips();
+  }
+}
+
+async function sendOwnMessage() {
+  const input = document.getElementById('composerInput');
+  const text = input.value.trim();
+  if (!text) return;
+
+  const suggestionId = input.dataset.suggestionId;
+  const original = input.dataset.suggestionOriginal;
+
+  if (suggestionId) {
+    await sendFeedback(suggestionId, text === original ? 'used' : 'edited');
+    for (const s of currentSuggestions) {
+      if (s.id !== suggestionId) await sendFeedback(s.id, 'ignored');
+    }
+  }
+
+  appendBubble(text, 'out');
+  await api('/api/messages', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({match_id: context.match_id, sender_id: context.you.id, text, want_suggestions: false}),
+  });
+
+  input.value = '';
+  delete input.dataset.suggestionId;
+  delete input.dataset.suggestionOriginal;
+  clearChips();
+}
+
+async function loadSettings() {
+  currentSettings = await api('/api/demo/settings');
+  renderSettingsPanel();
+}
+
+function renderSettingsPanel() {
+  document.getElementById('toggleReplies').classList.toggle('on', currentSettings.reply_suggestions_enabled);
+  document.getElementById('toggleNudges').classList.toggle('on', currentSettings.nudges_enabled);
+  document.querySelectorAll('.tone-chip').forEach((chip) => {
+    chip.classList.toggle('active', chip.dataset.tone === currentSettings.tone_preference);
+  });
+}
+
+async function patchSettings(fields) {
+  currentSettings = await api('/api/demo/settings', {
+    method: 'PATCH',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(fields),
+  });
+  renderSettingsPanel();
+}
+
+function init() {
+  const quicksRow = document.getElementById('simQuicks');
+  for (const msg of QUICK_MESSAGES) {
+    const btn = document.createElement('button');
+    btn.textContent = msg.length > 40 ? msg.slice(0, 40) + '…' : msg;
+    btn.title = msg;
+    btn.onclick = () => simulateIncoming(msg);
+    quicksRow.appendChild(btn);
+  }
+
+  document.getElementById('simSend').onclick = () => {
+    const input = document.getElementById('simInput');
+    const text = input.value.trim();
+    input.value = '';
+    simulateIncoming(text);
+  };
+  document.getElementById('simInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') document.getElementById('simSend').click();
+  });
+
+  document.getElementById('composerSend').onclick = sendOwnMessage;
+  document.getElementById('composerInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') sendOwnMessage();
+  });
+
+  document.getElementById('triggerQuiet').onclick = triggerReinitiation;
+  document.getElementById('renudgeDismiss').onclick = dismissRenudgeCard;
+
+  document.getElementById('settingsBtn').onclick = () => {
+    const panel = document.getElementById('settingsPanel');
+    panel.style.display = panel.style.display === 'block' ? 'none' : 'block';
+  };
+  document.getElementById('toggleReplies').onclick = () => {
+    patchSettings({reply_suggestions_enabled: !currentSettings.reply_suggestions_enabled});
+  };
+  document.getElementById('toggleNudges').onclick = () => {
+    patchSettings({nudges_enabled: !currentSettings.nudges_enabled});
+  };
+  document.querySelectorAll('.tone-chip').forEach((chip) => {
+    chip.onclick = () => patchSettings({tone_preference: chip.dataset.tone});
+  });
+}
+
+(async function start() {
+  init();
+  context = await api('/api/demo/context');
+  document.getElementById('matchName').textContent = context.match.name;
+  await loadHistory();
+  await loadSettings();
+})();
+</script>
+</body>
+</html>

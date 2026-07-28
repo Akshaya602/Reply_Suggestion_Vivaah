@@ -1,0 +1,22 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: vivaah-mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - vivaah_mongo_data:/data/db
+
+  redis:
+    image: redis:7-alpine
+    container_name: vivaah-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - vivaah_redis_data:/data
+
+volumes:
+  vivaah_mongo_data:
+  vivaah_redis_data:

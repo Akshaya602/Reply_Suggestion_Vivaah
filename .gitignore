@@ -1,0 +1,29 @@
+# Environment / secrets — never commit real values
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+venv/
+.venv/
+env/
+
+# Test / tool caches
+.pytest_cache/
+
+# Runtime-generated data — created by the app, may contain personal/test content, not code
+logs/
+conversation_history/
+new_intent_examples.csv
+new_topic_examples.csv
+new_emotion_examples.csv
+
+# Fine-tuned models (if train_classifier.py / train_reward_model.py are ever run locally)
+models/
+
+# OS / editor junk
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

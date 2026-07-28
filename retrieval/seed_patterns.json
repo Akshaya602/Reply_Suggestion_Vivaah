@@ -1,0 +1,101 @@
+[
+  {"id": "reply-thanks-1", "applies_to": "reply", "category": "thanks", "text": "Thank you so much! 😊", "tags": ["thanks", "gratitude"]},
+  {"id": "reply-thanks-2", "applies_to": "reply", "category": "thanks", "text": "That means a lot, thank you!", "tags": ["thanks", "gratitude"]},
+  {"id": "reply-thanks-3", "applies_to": "reply", "category": "thanks", "text": "Really appreciate you sharing that 🙏", "tags": ["thanks", "gratitude"]},
+  {"id": "reply-thanks-4", "applies_to": "reply", "category": "thanks", "text": "Thanks, that's really kind of you to say.", "tags": ["thanks", "gratitude"]},
+  {"id": "reply-thanks-5", "applies_to": "reply", "category": "thanks", "text": "Aw, thank you! That's sweet of you.", "tags": ["thanks", "gratitude"]},
+  {"id": "reply-thanks-6", "applies_to": "reply", "category": "thanks", "text": "Thanks!", "tags": ["thanks", "gratitude"]},
+  {"id": "reply-thanks-7", "applies_to": "reply", "category": "thanks", "text": "Thank you!", "tags": ["thanks", "gratitude"]},
+  {"id": "reply-thanks-8", "applies_to": "reply", "category": "thanks", "text": "Thanks a lot!", "tags": ["thanks", "gratitude"]},
+  {"id": "reply-thanks-9", "applies_to": "reply", "category": "thanks", "text": "Thanks so much!", "tags": ["thanks", "gratitude"]},
+
+  {"id": "reply-agreement-1", "applies_to": "reply", "category": "agreement", "text": "Totally agree with you on that!", "tags": ["agreement"]},
+  {"id": "reply-agreement-2", "applies_to": "reply", "category": "agreement", "text": "Same here, honestly!", "tags": ["agreement"]},
+  {"id": "reply-agreement-3", "applies_to": "reply", "category": "agreement", "text": "I feel exactly the same way about it.", "tags": ["agreement"]},
+  {"id": "reply-agreement-4", "applies_to": "reply", "category": "agreement", "text": "Couldn't agree more!", "tags": ["agreement"]},
+  {"id": "reply-agreement-5", "applies_to": "reply", "category": "agreement", "text": "Haha same 😄", "tags": ["agreement", "humor"]},
+  {"id": "reply-agreement-6", "applies_to": "reply", "category": "agreement", "text": "Sounds good!", "tags": ["agreement", "acknowledgement"]},
+  {"id": "reply-agreement-7", "applies_to": "reply", "category": "agreement", "text": "Sounds good to me!", "tags": ["agreement", "acknowledgement"]},
+  {"id": "reply-agreement-8", "applies_to": "reply", "category": "agreement", "text": "That works for me!", "tags": ["agreement", "acknowledgement"]},
+  {"id": "reply-agreement-9", "applies_to": "reply", "category": "agreement", "text": "Perfect, sounds good!", "tags": ["agreement", "acknowledgement"]},
+
+  {"id": "reply-humor-1", "applies_to": "reply", "category": "light_humor", "text": "Haha that's hilarious!", "tags": ["humor"]},
+  {"id": "reply-humor-2", "applies_to": "reply", "category": "light_humor", "text": "Lol you're too funny 😂", "tags": ["humor"]},
+  {"id": "reply-humor-3", "applies_to": "reply", "category": "light_humor", "text": "That made me smile, thank you for that!", "tags": ["humor"]},
+  {"id": "reply-humor-4", "applies_to": "reply", "category": "light_humor", "text": "Okay that's actually really funny 😄", "tags": ["humor"]},
+
+  {"id": "reply-decline-1", "applies_to": "reply", "category": "polite_decline", "text": "I appreciate you asking, but I'll pass on that for now.", "tags": ["decline"]},
+  {"id": "reply-decline-2", "applies_to": "reply", "category": "polite_decline", "text": "Thanks for understanding, maybe another time.", "tags": ["decline"]},
+  {"id": "reply-decline-3", "applies_to": "reply", "category": "polite_decline", "text": "I'd rather not, but thank you for asking!", "tags": ["decline"]},
+  {"id": "reply-decline-4", "applies_to": "reply", "category": "polite_decline", "text": "Not for me, but I appreciate the thought.", "tags": ["decline"]},
+
+  {"id": "reply-question-1", "applies_to": "reply", "category": "simple_question_back", "text": "What about you?", "tags": ["question"]},
+  {"id": "reply-question-2", "applies_to": "reply", "category": "simple_question_back", "text": "How was your day?", "tags": ["question"]},
+  {"id": "reply-question-3", "applies_to": "reply", "category": "simple_question_back", "text": "What do you usually do on weekends?", "tags": ["question"]},
+  {"id": "reply-question-4", "applies_to": "reply", "category": "simple_question_back", "text": "Do you have any plans for this week?", "tags": ["question"]},
+  {"id": "reply-question-5", "applies_to": "reply", "category": "simple_question_back", "text": "What's been the best part of your week so far?", "tags": ["question"]},
+
+  {"id": "reply-compliment-1", "applies_to": "reply", "category": "compliment_received", "text": "That's so sweet of you to say!", "tags": ["compliment"]},
+  {"id": "reply-compliment-2", "applies_to": "reply", "category": "compliment_received", "text": "You just made my day, thank you!", "tags": ["compliment"]},
+  {"id": "reply-compliment-3", "applies_to": "reply", "category": "compliment_received", "text": "Aww, thank you, that really means something.", "tags": ["compliment"]},
+  {"id": "reply-compliment-4", "applies_to": "reply", "category": "compliment_received", "text": "That's really kind, thank you for noticing.", "tags": ["compliment"]},
+
+  {"id": "reply-greeting-1", "applies_to": "reply", "category": "greeting", "text": "Hey! How's it going?", "tags": ["greeting"]},
+  {"id": "reply-greeting-2", "applies_to": "reply", "category": "greeting", "text": "Hi there, good to hear from you!", "tags": ["greeting"]},
+  {"id": "reply-greeting-3", "applies_to": "reply", "category": "greeting", "text": "Hello! Hope you're doing well.", "tags": ["greeting"]},
+  {"id": "reply-greeting-4", "applies_to": "reply", "category": "greeting", "text": "Hey, nice to hear from you today!", "tags": ["greeting"]},
+
+  {"id": "reply-smalltalk-1", "applies_to": "reply", "category": "small_talk_continue", "text": "That sounds interesting, tell me more!", "tags": ["small_talk"]},
+  {"id": "reply-smalltalk-2", "applies_to": "reply", "category": "small_talk_continue", "text": "Oh nice, how did that go?", "tags": ["small_talk"]},
+  {"id": "reply-smalltalk-3", "applies_to": "reply", "category": "small_talk_continue", "text": "That's great to hear!", "tags": ["small_talk"]},
+  {"id": "reply-smalltalk-4", "applies_to": "reply", "category": "small_talk_continue", "text": "Sounds like a good time, glad to hear it.", "tags": ["small_talk"]},
+
+  {"id": "reply-apology-1", "applies_to": "reply", "category": "apology_accepted", "text": "No worries at all!", "tags": ["apology"]},
+  {"id": "reply-apology-2", "applies_to": "reply", "category": "apology_accepted", "text": "It's totally fine, don't worry about it.", "tags": ["apology"]},
+  {"id": "reply-apology-3", "applies_to": "reply", "category": "apology_accepted", "text": "All good, thanks for saying that.", "tags": ["apology"]},
+
+  {"id": "reply-excitement-1", "applies_to": "reply", "category": "excitement", "text": "That's amazing news!", "tags": ["excitement"]},
+  {"id": "reply-excitement-2", "applies_to": "reply", "category": "excitement", "text": "Wow, that's so exciting!", "tags": ["excitement"]},
+  {"id": "reply-excitement-3", "applies_to": "reply", "category": "excitement", "text": "I'm really happy for you!", "tags": ["excitement"]},
+  {"id": "reply-excitement-4", "applies_to": "reply", "category": "excitement", "text": "That's wonderful, congratulations!", "tags": ["excitement"]},
+
+  {"id": "reinit-trekking-1", "applies_to": "reinitiation", "category": "trekking", "text": "Ask about their last trek or hiking trip 🥾", "tags": ["trekking", "hiking", "outdoors", "adventure"]},
+  {"id": "reinit-trekking-2", "applies_to": "reinitiation", "category": "trekking", "text": "Share a scenic trail you think they'd love 🏔️", "tags": ["trekking", "hiking", "outdoors", "adventure"]},
+  {"id": "reinit-trekking-3", "applies_to": "reinitiation", "category": "trekking", "text": "Ask what's on their mountain travel bucket list", "tags": ["trekking", "hiking", "outdoors", "adventure"]},
+
+  {"id": "reinit-reading-1", "applies_to": "reinitiation", "category": "reading", "text": "Ask what book they're currently reading 📖", "tags": ["reading", "books"]},
+  {"id": "reinit-reading-2", "applies_to": "reinitiation", "category": "reading", "text": "Share a book recommendation you think they'd enjoy", "tags": ["reading", "books"]},
+  {"id": "reinit-reading-3", "applies_to": "reinitiation", "category": "reading", "text": "Ask who their favorite author is and why", "tags": ["reading", "books"]},
+
+  {"id": "reinit-food-1", "applies_to": "reinitiation", "category": "food", "text": "Ask about their favorite comfort food 🍲", "tags": ["food", "cooking"]},
+  {"id": "reinit-food-2", "applies_to": "reinitiation", "category": "food", "text": "Share a recipe or restaurant you think they'd like", "tags": ["food", "cooking"]},
+  {"id": "reinit-food-3", "applies_to": "reinitiation", "category": "food", "text": "Ask if they've tried any new cuisine lately", "tags": ["food", "cooking"]},
+
+  {"id": "reinit-travel-1", "applies_to": "reinitiation", "category": "travel", "text": "Ask about their dream travel destination ✈️", "tags": ["travel"]},
+  {"id": "reinit-travel-2", "applies_to": "reinitiation", "category": "travel", "text": "Share a travel story from a recent trip", "tags": ["travel"]},
+  {"id": "reinit-travel-3", "applies_to": "reinitiation", "category": "travel", "text": "Ask what's next on their travel list", "tags": ["travel"]},
+
+  {"id": "reinit-festivals-1", "applies_to": "reinitiation", "category": "festivals", "text": "Ask how they're planning to celebrate the upcoming festival 🪔", "tags": ["festivals", "traditions", "family"]},
+  {"id": "reinit-festivals-2", "applies_to": "reinitiation", "category": "festivals", "text": "Share a favorite festival memory of yours", "tags": ["festivals", "traditions", "family"]},
+  {"id": "reinit-festivals-3", "applies_to": "reinitiation", "category": "festivals", "text": "Ask about their family's festival traditions", "tags": ["festivals", "traditions", "family"]},
+
+  {"id": "reinit-family-1", "applies_to": "reinitiation", "category": "family_values", "text": "Ask what family traditions matter most to them", "tags": ["family", "values", "traditions"]},
+  {"id": "reinit-family-2", "applies_to": "reinitiation", "category": "family_values", "text": "Ask how they like to spend time with family", "tags": ["family", "values"]},
+  {"id": "reinit-family-3", "applies_to": "reinitiation", "category": "family_values", "text": "Share what a weekend with family looks like for you", "tags": ["family", "values"]},
+
+  {"id": "reinit-music-1", "applies_to": "reinitiation", "category": "music", "text": "Ask what music they've been listening to lately 🎵", "tags": ["music"]},
+  {"id": "reinit-music-2", "applies_to": "reinitiation", "category": "music", "text": "Share a song recommendation based on their taste", "tags": ["music"]},
+  {"id": "reinit-music-3", "applies_to": "reinitiation", "category": "music", "text": "Ask about their favorite genre or artist", "tags": ["music"]},
+
+  {"id": "reinit-movies-1", "applies_to": "reinitiation", "category": "movies", "text": "Ask if they've watched anything good recently 🎬", "tags": ["movies", "entertainment"]},
+  {"id": "reinit-movies-2", "applies_to": "reinitiation", "category": "movies", "text": "Share a movie recommendation you think they'd enjoy", "tags": ["movies", "entertainment"]},
+  {"id": "reinit-movies-3", "applies_to": "reinitiation", "category": "movies", "text": "Ask about their favorite film genre", "tags": ["movies", "entertainment"]},
+
+  {"id": "reinit-fitness-1", "applies_to": "reinitiation", "category": "fitness", "text": "Ask about their workout routine 💪", "tags": ["fitness", "health"]},
+  {"id": "reinit-fitness-2", "applies_to": "reinitiation", "category": "fitness", "text": "Share a fitness goal you're currently working on", "tags": ["fitness", "health"]},
+  {"id": "reinit-fitness-3", "applies_to": "reinitiation", "category": "fitness", "text": "Ask what motivates them to stay active", "tags": ["fitness", "health"]},
+
+  {"id": "reinit-career-1", "applies_to": "reinitiation", "category": "career", "text": "Ask how work has been going lately", "tags": ["career", "work"]},
+  {"id": "reinit-career-2", "applies_to": "reinitiation", "category": "career", "text": "Ask about a recent professional milestone", "tags": ["career", "work"]},
+  {"id": "reinit-career-3", "applies_to": "reinitiation", "category": "career", "text": "Share something interesting from your own work week", "tags": ["career", "work"]}
+]
