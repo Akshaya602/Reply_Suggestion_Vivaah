@@ -55,6 +55,11 @@ async def get_profile_by_user(user_id: str) -> Optional[Profile]:
     return _doc_to_model(doc, Profile)
 
 
+async def update_profile(user_id: str, **fields) -> None:
+    db = get_database()
+    await db.profiles.update_one({"user_id": user_id}, {"$set": fields})
+
+
 async def create_match(match: Match) -> Match:
     db = get_database()
     payload = match.model_dump(by_alias=True, exclude={"id"})
@@ -73,6 +78,12 @@ async def get_match_between(user_a_id: str, user_b_id: str) -> Optional[Match]:
     db = get_database()
     doc = await db.matches.find_one({"user_a_id": user_a_id, "user_b_id": user_b_id})
     return _doc_to_model(doc, Match)
+
+
+async def list_matches_for_user(user_id: str) -> list[Match]:
+    db = get_database()
+    cursor = db.matches.find({"$or": [{"user_a_id": user_id}, {"user_b_id": user_id}]}).sort("created_at", 1)
+    return [_doc_to_model(doc, Match) async for doc in cursor]
 
 
 async def update_match_silence_state(match_id: str, **fields) -> None:
@@ -102,6 +113,23 @@ async def get_messages(match_id: str, limit: int = 50) -> list[Message]:
     db = get_database()
     cursor = db.messages.find({"match_id": match_id}).sort("sent_at", 1).limit(limit)
     return [_doc_to_model(doc, Message) async for doc in cursor]
+
+
+async def get_recent_messages(match_id: str, limit: int = 8) -> list[Message]:
+    """Returns the most recent `limit` messages in chronological order (oldest first) — for feeding
+    the LLM tier a conversation-history transcript, as opposed to `get_messages`'s oldest-first cap.
+    """
+    db = get_database()
+    cursor = db.messages.find({"match_id": match_id}).sort("sent_at", -1).limit(limit)
+    messages = [_doc_to_model(doc, Message) async for doc in cursor]
+    messages.reverse()
+    return messages
+
+
+async def get_last_message(match_id: str) -> Optional[Message]:
+    db = get_database()
+    doc = await db.messages.find_one({"match_id": match_id}, sort=[("sent_at", -1)])
+    return _doc_to_model(doc, Message)
 
 
 async def get_messages_by_sender(match_id: str, sender_id: str, limit: int = 5) -> list[Message]:

@@ -26,23 +26,56 @@
     margin:0; font-family:-apple-system,"Segoe UI",system-ui,Roboto,Helvetica,Arial,sans-serif;
     background:var(--paper); color:var(--ink); display:flex; justify-content:center; padding:24px 12px;
   }
-  .app{width:100%; max-width:460px; display:flex; flex-direction:column; height:calc(100vh - 48px);
-       background:var(--surface); border:1px solid var(--border); border-radius:16px; overflow:hidden;
-       box-shadow:0 12px 30px -18px rgba(0,0,0,0.35);}
+  svg{display:block;}
 
-  .head{display:flex; align-items:center; gap:10px; padding:14px 16px; border-bottom:1px solid var(--border);}
-  .avatar{width:34px; height:34px; border-radius:50%; background:linear-gradient(135deg,var(--warm),var(--accent)); flex:none;}
+  .shell{
+    width:100%; max-width:1180px; height:calc(100vh - 48px); display:grid;
+    grid-template-columns:240px minmax(0,1fr) 280px; position:relative;
+    background:var(--surface); border:1px solid var(--border); border-radius:16px; overflow:hidden;
+    box-shadow:0 12px 30px -18px rgba(0,0,0,0.35);
+  }
+
+  .icon-btn{
+    width:32px; height:32px; border-radius:50%; border:1px solid var(--border); background:var(--surface);
+    color:var(--ink-soft); cursor:pointer; flex:none;
+    display:flex; align-items:center; justify-content:center; text-decoration:none;
+  }
+  .icon-btn:hover{border-color:var(--accent); color:var(--accent-ink);}
+  .only-mobile{display:none;}
+
+  /* ---- Left sidebar: conversations ---- */
+  .sidebar-left{display:flex; flex-direction:column; border-right:1px solid var(--border); background:var(--surface); min-height:0;}
+  .side-head{display:flex; align-items:center; justify-content:space-between; padding:14px 14px 10px; flex:none;}
+  .side-title{font-size:0.72rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--ink-faint); font-weight:700;}
+  .convo-list{flex:1; overflow-y:auto; padding:2px 8px 10px;}
+  .convo-item{
+    width:100%; display:flex; align-items:center; gap:10px; padding:9px 8px; border-radius:10px;
+    border:none; background:none; cursor:pointer; text-align:left;
+  }
+  .convo-item:hover{background:var(--surface-2);}
+  .convo-item.active{background:var(--accent-soft);}
+  .convo-avatar{
+    width:34px; height:34px; border-radius:50%; flex:none; color:#fff; font-weight:700; font-size:0.78rem;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .convo-meta{min-width:0;}
+  .convo-name{font-size:0.84rem; font-weight:650; color:var(--ink);}
+  .convo-sub{font-size:0.7rem; color:var(--ink-faint); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .convo-empty{padding:10px 8px; font-size:0.76rem; color:var(--ink-faint);}
+
+  /* ---- Middle: chat ---- */
+  .chat-main{display:flex; flex-direction:column; min-width:0; min-height:0;}
+  .head{display:flex; align-items:center; gap:10px; padding:14px 16px; border-bottom:1px solid var(--border); flex:none;}
+  .avatar{
+    width:34px; height:34px; border-radius:50%; flex:none; color:#fff; font-weight:700; font-size:0.82rem;
+    display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(135deg,var(--warm),var(--accent));
+  }
   .head .name{font-weight:650; font-size:0.95rem;}
   .head .sub{font-size:0.72rem; color:var(--ink-faint);}
   .head-actions{margin-left:auto; display:flex; gap:8px;}
-  .settings-btn{
-    width:32px; height:32px; border-radius:50%; border:1px solid var(--border); background:var(--surface);
-    color:var(--ink-soft); cursor:pointer; font-size:1rem;
-    display:flex; align-items:center; justify-content:center; text-decoration:none;
-  }
-  .settings-btn:hover{border-color:var(--accent); color:var(--accent-ink);}
 
-  .settings-panel{display:none; padding:12px 16px; border-bottom:1px solid var(--border); background:var(--surface-2);}
+  .settings-panel{display:none; padding:12px 16px; border-bottom:1px solid var(--border); background:var(--surface-2); flex:none;}
   .settings-row{display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;}
   .settings-label{font-size:0.8rem; font-weight:650;}
   .settings-sub{font-size:0.66rem; color:var(--ink-faint); margin-top:2px;}
@@ -54,7 +87,7 @@
   .tone-chip{font-size:0.72rem; padding:6px 12px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--ink-soft); cursor:pointer;}
   .tone-chip.active{background:var(--accent-soft); border-color:var(--accent); color:var(--accent-ink);}
 
-  .sim-panel{padding:10px 14px; border-bottom:1px solid var(--border); background:var(--surface-2);}
+  .sim-panel{padding:10px 14px; border-bottom:1px solid var(--border); background:var(--surface-2); flex:none;}
   .sim-panel .label{font-size:0.68rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--ink-faint); font-weight:700; margin-bottom:8px;}
   .sim-quicks{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;}
   .sim-quicks button{
@@ -66,21 +99,23 @@
   .sim-custom input{flex:1; font-size:0.78rem; padding:7px 10px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--ink);}
   .sim-custom button{font-size:0.72rem; padding:7px 12px; border-radius:8px; border:none; background:var(--warm); color:#1a1206; font-weight:700; cursor:pointer;}
   .trigger-quiet{
-    margin-top:8px; font-size:0.72rem; padding:6px 10px; border-radius:8px; border:1px dashed var(--warm);
-    background:transparent; color:var(--warm); cursor:pointer; font-weight:600;
+    margin-top:8px; display:inline-flex; align-items:center; gap:6px; font-size:0.72rem; padding:6px 10px;
+    border-radius:8px; border:1px dashed var(--warm); background:transparent; color:var(--warm); cursor:pointer; font-weight:600;
   }
   .trigger-quiet:hover{background:var(--warm); color:#1a1206;}
+  .trigger-quiet svg{stroke:currentColor;}
 
-  .chat-body{flex:1; overflow-y:auto; padding:14px 16px; display:flex; flex-direction:column; gap:8px;}
+  .chat-body{flex:1; overflow-y:auto; padding:14px 16px; display:flex; flex-direction:column; gap:8px; min-height:0;}
   .bubble{max-width:78%; padding:9px 12px; border-radius:14px; font-size:0.85rem; line-height:1.4;}
   .bubble.in{background:var(--surface-2); color:var(--ink); align-self:flex-start; border-bottom-left-radius:4px;}
   .bubble.out{background:var(--accent); color:#fff; align-self:flex-end; border-bottom-right-radius:4px;}
   .empty-hint{color:var(--ink-faint); font-size:0.8rem; text-align:center; margin-top:20px;}
 
-  .chip-row{display:none; gap:6px; padding:10px 14px 0; overflow-x:auto;}
+  .chip-row{display:none; gap:6px; padding:10px 14px 0; overflow-x:auto; flex:none;}
   .chip{
     flex:none; font-size:0.76rem; padding:8px 12px; border-radius:16px; background:var(--surface);
     border:1px solid var(--accent); color:var(--accent-ink); font-weight:600; cursor:pointer; white-space:nowrap;
+    display:inline-flex; align-items:center; gap:5px;
   }
   .chip:hover{background:var(--accent-soft);}
   .chip.loading{border-color:var(--border); color:var(--ink-faint); cursor:default;}
@@ -89,7 +124,7 @@
 
   .renudge-card{
     display:none; margin:10px 14px 0; padding:14px; border-radius:14px; border:1px solid var(--warm);
-    background:var(--surface-2);
+    background:var(--surface-2); flex:none;
   }
   .renudge-title{font-weight:700; font-size:0.9rem; margin-bottom:4px;}
   .renudge-copy{font-size:0.76rem; color:var(--ink-soft); margin-bottom:10px;}
@@ -101,81 +136,249 @@
   .renudge-chips button:hover{background:var(--warm); color:#1a1206;}
   .renudge-dismiss{font-size:0.7rem; color:var(--ink-faint); background:none; border:none; cursor:pointer; text-decoration:underline; padding:0;}
 
-  .composer{display:flex; gap:8px; padding:12px 14px; border-top:1px solid var(--border);}
+  .composer{display:flex; gap:8px; padding:12px 14px; border-top:1px solid var(--border); flex:none;}
   .composer input{
     flex:1; font-size:0.88rem; padding:10px 12px; border-radius:20px; border:1px solid var(--border);
     background:var(--surface-2); color:var(--ink);
   }
   .composer button{
     width:40px; height:40px; border-radius:50%; border:none; background:var(--accent); color:#fff;
-    font-size:1rem; cursor:pointer; flex:none;
+    cursor:pointer; flex:none; display:flex; align-items:center; justify-content:center;
   }
   .composer button:disabled{opacity:0.5; cursor:default;}
+
+  /* ---- Right sidebar: profiles ---- */
+  .sidebar-right{display:flex; flex-direction:column; border-left:1px solid var(--border); background:var(--surface); min-height:0; overflow-y:auto;}
+  .side-divider{height:1px; background:var(--border); margin:6px 14px;}
+  .profile-view{padding:0 14px 14px;}
+  .profile-field{padding:6px 0; border-bottom:1px solid var(--border);}
+  .profile-field:last-child{border-bottom:none;}
+  .pf-label{display:block; font-size:0.62rem; text-transform:uppercase; letter-spacing:0.04em; color:var(--ink-faint); font-weight:700; margin-bottom:2px;}
+  .pf-value{font-size:0.8rem; color:var(--ink); line-height:1.4;}
+
+  /* ---- Shared small forms (add profile / edit profile) ---- */
+  .profile-form{display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:0 14px 14px;}
+  .profile-form .full{grid-column:1 / -1;}
+  .profile-form input, .profile-form textarea{
+    font-size:0.78rem; padding:7px 9px; border-radius:8px; border:1px solid var(--border);
+    background:var(--surface-2); color:var(--ink); width:100%; font-family:inherit;
+  }
+  .profile-form textarea{resize:vertical; min-height:44px;}
+  .field-label{font-size:0.64rem; text-transform:uppercase; letter-spacing:0.04em; color:var(--ink-faint); font-weight:700; margin-bottom:3px; display:block;}
+  .profile-form-actions{grid-column:1 / -1; display:flex; justify-content:flex-end; gap:8px; margin-top:2px;}
+  .btn-primary{font-size:0.76rem; padding:7px 14px; border-radius:8px; border:none; background:var(--accent); color:#fff; font-weight:700; cursor:pointer;}
+  .btn-secondary{font-size:0.76rem; padding:7px 14px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--ink-soft); cursor:pointer;}
+  .profile-error{color:var(--crit); font-size:0.72rem; grid-column:1 / -1; display:none;}
+
+  /* ---- Add-profile modal ---- */
+  .modal-overlay{display:none; position:fixed; inset:0; background:rgba(10,12,16,0.5); z-index:40; align-items:center; justify-content:center; padding:20px;}
+  .modal-overlay.open{display:flex;}
+  .modal{width:100%; max-width:440px; background:var(--surface); border:1px solid var(--border); border-radius:14px; max-height:90vh; overflow-y:auto;}
+  .modal .side-head{padding:14px 16px 8px;}
+  .modal .profile-form{padding:0 16px 16px;}
+
+  /* ---- Mobile: collapse side panels into slide-overs ---- */
+  .backdrop{display:none; position:fixed; inset:0; background:rgba(10,12,16,0.45); z-index:25;}
+  @media (max-width:920px){
+    .shell{grid-template-columns:1fr; max-width:480px;}
+    .sidebar-left, .sidebar-right{
+      position:fixed; top:0; bottom:0; width:280px; z-index:30; transition:transform 0.22s ease;
+      box-shadow:0 0 24px rgba(0,0,0,0.25);
+    }
+    .sidebar-left{left:0; transform:translateX(-100%);}
+    .sidebar-left.open{transform:translateX(0);}
+    .sidebar-right{right:0; transform:translateX(100%);}
+    .sidebar-right.open{transform:translateX(0);}
+    .backdrop.open{display:block;}
+    .only-mobile{display:flex;}
+  }
 </style>
 </head>
 <body>
-<div class="app">
-  <div class="head">
-    <div class="avatar"></div>
-    <div>
-      <div class="name" id="matchName">Loading…</div>
-      <div class="sub">Smart Reply demo</div>
-    </div>
-    <div class="head-actions">
-      <a class="settings-btn" href="/analytics" title="Analytics">📊</a>
-      <button class="settings-btn" id="settingsBtn" title="Settings">⚙️</button>
-    </div>
-  </div>
-
-  <div class="settings-panel" id="settingsPanel">
-    <div class="settings-row">
-      <div>
-        <div class="settings-label">Reply suggestions</div>
-        <div class="settings-sub">Chips when you get a new message</div>
+<div class="shell">
+  <aside class="sidebar-left" id="sidebarLeft">
+    <div class="side-head">
+      <span class="side-title">Conversations</span>
+      <div style="display:flex; gap:6px;">
+        <button class="icon-btn" id="addProfileBtn" title="Add a new profile">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+        <button class="icon-btn only-mobile" id="closeLeftBtn" title="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+        </button>
       </div>
-      <div class="switch" id="toggleReplies"><i></i></div>
     </div>
-    <div class="settings-row">
+    <div class="convo-list" id="convoList"><div class="convo-empty">Loading…</div></div>
+  </aside>
+
+  <div class="backdrop" id="backdrop"></div>
+
+  <main class="chat-main">
+    <div class="head">
+      <button class="icon-btn only-mobile" id="openLeftBtn" title="Conversations">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <div class="avatar" id="matchAvatar">?</div>
       <div>
-        <div class="settings-label">Conversation nudges</div>
-        <div class="settings-sub">The "gone quiet" reinitiation card</div>
+        <div class="name" id="matchName">Loading…</div>
+        <div class="sub">Smart Reply demo</div>
       </div>
-      <div class="switch" id="toggleNudges"><i></i></div>
+      <div class="head-actions">
+        <a class="icon-btn" href="/analytics" title="Analytics">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="20" x2="4" y2="12"/><line x1="12" y1="20" x2="12" y2="6"/><line x1="20" y1="20" x2="20" y2="15"/></svg>
+        </a>
+        <button class="icon-btn" id="settingsBtn" title="Settings">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+        <button class="icon-btn only-mobile" id="openRightBtn" title="Profile">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
+        </button>
+      </div>
     </div>
-    <div class="settings-label">Reply tone</div>
-    <div class="tone-row" id="toneRow">
-      <button class="tone-chip" data-tone="warm">Warm</button>
-      <button class="tone-chip" data-tone="formal">Formal</button>
-      <button class="tone-chip" data-tone="casual">Casual</button>
+
+    <div class="settings-panel" id="settingsPanel">
+      <div class="settings-row">
+        <div>
+          <div class="settings-label">Reply suggestions</div>
+          <div class="settings-sub">Chips when you get a new message</div>
+        </div>
+        <div class="switch" id="toggleReplies"><i></i></div>
+      </div>
+      <div class="settings-row">
+        <div>
+          <div class="settings-label">Conversation nudges</div>
+          <div class="settings-sub">The "gone quiet" reinitiation card</div>
+        </div>
+        <div class="switch" id="toggleNudges"><i></i></div>
+      </div>
+      <div class="settings-label">Reply tone</div>
+      <div class="tone-row" id="toneRow">
+        <button class="tone-chip" data-tone="warm">Warm</button>
+        <button class="tone-chip" data-tone="formal">Formal</button>
+        <button class="tone-chip" data-tone="casual">Casual</button>
+      </div>
     </div>
-  </div>
 
-  <div class="sim-panel">
-    <div class="label">Simulate a message from her</div>
-    <div class="sim-quicks" id="simQuicks"></div>
-    <div class="sim-custom">
-      <input id="simInput" type="text" placeholder="Or type a custom message as her…">
-      <button id="simSend">Send as her</button>
+    <div class="sim-panel">
+      <div class="label">Simulate a message from them</div>
+      <div class="sim-quicks" id="simQuicks"></div>
+      <div class="sim-custom">
+        <input id="simInput" type="text" placeholder="Or type a custom message as them…">
+        <button id="simSend">Send as them</button>
+      </div>
+      <button class="trigger-quiet" id="triggerQuiet">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        Simulate: conversation gone quiet
+      </button>
     </div>
-    <button class="trigger-quiet" id="triggerQuiet">🌙 Simulate: conversation gone quiet</button>
-  </div>
 
-  <div class="chat-body" id="chatBody">
-    <div class="empty-hint">No messages yet — try one of the simulated messages above.</div>
-  </div>
+    <div class="chat-body" id="chatBody">
+      <div class="empty-hint">No messages yet — try one of the simulated messages above.</div>
+    </div>
 
-  <div class="chip-row" id="chipRow"></div>
+    <div class="chip-row" id="chipRow"></div>
 
-  <div class="renudge-card" id="renudgeCard">
-    <div class="renudge-title">Still there?</div>
-    <div class="renudge-copy" id="renudgeCopy"></div>
-    <div class="renudge-chips" id="renudgeChips"></div>
-    <button class="renudge-dismiss" id="renudgeDismiss">Not now</button>
-  </div>
+    <div class="renudge-card" id="renudgeCard">
+      <div class="renudge-title">Still there?</div>
+      <div class="renudge-copy" id="renudgeCopy"></div>
+      <div class="renudge-chips" id="renudgeChips"></div>
+      <button class="renudge-dismiss" id="renudgeDismiss">Not now</button>
+    </div>
 
-  <div class="composer">
-    <input id="composerInput" type="text" placeholder="Type your reply…">
-    <button id="composerSend">➤</button>
+    <div class="composer">
+      <input id="composerInput" type="text" placeholder="Type your reply…">
+      <button id="composerSend" title="Send">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
+    </div>
+  </main>
+
+  <aside class="sidebar-right" id="sidebarRight">
+    <div class="side-head">
+      <span class="side-title">Chatting with</span>
+      <button class="icon-btn only-mobile" id="closeRightBtn" title="Close">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="profile-view" id="matchProfileView"></div>
+
+    <div class="side-divider"></div>
+
+    <div class="side-head">
+      <span class="side-title">Your profile</span>
+      <button class="icon-btn" id="editYouBtn" title="Edit your profile">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      </button>
+    </div>
+    <div class="profile-view" id="youProfileView"></div>
+    <div class="profile-form" id="youEditForm" style="display:none">
+      <div>
+        <label class="field-label">Location</label>
+        <input id="youLocation" type="text">
+      </div>
+      <div>
+        <label class="field-label">Community</label>
+        <input id="youCommunity" type="text">
+      </div>
+      <div>
+        <label class="field-label">Hobbies (comma-separated)</label>
+        <input id="youHobbies" type="text">
+      </div>
+      <div>
+        <label class="field-label">Values (comma-separated)</label>
+        <input id="youValues" type="text">
+      </div>
+      <div class="full">
+        <label class="field-label">Bio</label>
+        <textarea id="youBio"></textarea>
+      </div>
+      <div class="profile-form-actions">
+        <button class="btn-secondary" id="youCancelBtn" type="button">Cancel</button>
+        <button class="btn-primary" id="youSaveBtn" type="button">Save</button>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<div class="modal-overlay" id="profileModalOverlay">
+  <div class="modal">
+    <div class="side-head">
+      <span class="side-title">Add a new match profile</span>
+      <button class="icon-btn" id="pfCancel" title="Close">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="profile-form">
+      <div class="full">
+        <label class="field-label">Name</label>
+        <input id="pfName" type="text" placeholder="e.g. Priya">
+      </div>
+      <div>
+        <label class="field-label">Location</label>
+        <input id="pfLocation" type="text" placeholder="e.g. Bengaluru">
+      </div>
+      <div>
+        <label class="field-label">Community</label>
+        <input id="pfCommunity" type="text" placeholder="e.g. Tamil">
+      </div>
+      <div>
+        <label class="field-label">Hobbies (comma-separated)</label>
+        <input id="pfHobbies" type="text" placeholder="reading, hiking">
+      </div>
+      <div>
+        <label class="field-label">Values (comma-separated)</label>
+        <input id="pfValues" type="text" placeholder="honesty, ambition">
+      </div>
+      <div class="full">
+        <label class="field-label">Bio</label>
+        <textarea id="pfBio" placeholder="A short bio used by the LLM tier and fabricated-fact checks."></textarea>
+      </div>
+      <div class="profile-error" id="pfError"></div>
+      <div class="profile-form-actions">
+        <button class="btn-secondary" id="pfCancel2" type="button">Cancel</button>
+        <button class="btn-primary" id="pfCreate" type="button">Create &amp; start chat</button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -186,15 +389,28 @@ const QUICK_MESSAGES = [
   "I've been really into trekking lately, went to the Sahyadris last weekend!",
   "So you're a cardiologist in Mumbai, right?",
 ];
+const AVATAR_COLORS = ['#c0762b', '#1f6f63', '#5b6fc0', '#a85bc0', '#c05b7a', '#5ba8c0'];
 
 let context = null;
 let currentSuggestions = [];
 let currentSettings = null;
 
+const LAST_MATCH_KEY = 'vivaah_last_match_id';
+
 async function api(path, options) {
   const res = await fetch(path, options);
   if (!res.ok) throw new Error(`${path} -> ${res.status}`);
   return res.json();
+}
+
+function initials(name) {
+  return (name || '?').trim().slice(0, 1).toUpperCase();
+}
+
+function colorForName(name) {
+  let hash = 0;
+  for (let i = 0; i < (name || '').length; i++) hash = name.charCodeAt(i) + ((hash << 5) - hash);
+  return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length];
 }
 
 function bubbleEl(text, direction) {
@@ -249,7 +465,7 @@ function renderChips(suggestions, tier) {
   if (suggestions.length === 0) {
     row.style.display = 'flex';
     const message = tier === 'disabled'
-      ? 'Reply suggestions are turned off — check settings ⚙️'
+      ? 'Reply suggestions are turned off — check settings.'
       : 'No safe suggestions for that one — try replying yourself.';
     row.innerHTML = `<div class="chip empty-note">${message}</div>`;
     return;
@@ -265,7 +481,7 @@ function renderChips(suggestions, tier) {
   }
   const dismiss = document.createElement('button');
   dismiss.className = 'chip dismiss';
-  dismiss.textContent = '✕ Dismiss';
+  dismiss.innerHTML = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg> Dismiss';
   dismiss.onclick = dismissChips;
   row.appendChild(dismiss);
 }
@@ -316,7 +532,7 @@ function renderRenudgeCard(suggestions, tier) {
 
   if (suggestions.length === 0) {
     copy.textContent = tier === 'disabled'
-      ? 'Conversation nudges are turned off — check settings ⚙️'
+      ? 'Conversation nudges are turned off — check settings.'
       : 'No safe topic ideas came up this time — try again later.';
     card.style.display = 'block';
     return;
@@ -358,6 +574,7 @@ async function simulateIncoming(text) {
     console.error(e);
     clearChips();
   }
+  await refreshConvoList();
 }
 
 async function sendOwnMessage() {
@@ -386,7 +603,165 @@ async function sendOwnMessage() {
   delete input.dataset.suggestionId;
   delete input.dataset.suggestionOriginal;
   clearChips();
+  await refreshConvoList();
 }
+
+/* ---- Conversation list (left sidebar) ---- */
+
+function truncate(text, max) {
+  if (!text) return '';
+  return text.length > max ? text.slice(0, max) + '…' : text;
+}
+
+function renderConvoList(matches) {
+  const list = document.getElementById('convoList');
+  if (matches.length === 0) {
+    list.innerHTML = '<div class="convo-empty">No conversations yet — add a profile to start one.</div>';
+    return;
+  }
+  list.innerHTML = matches.map(m => `
+    <button class="convo-item ${context && m.match_id === context.match_id ? 'active' : ''}" data-id="${m.match_id}">
+      <div class="convo-avatar" style="background:${colorForName(m.name)}">${initials(m.name)}</div>
+      <div class="convo-meta">
+        <div class="convo-name">${m.name}</div>
+        <div class="convo-sub">${truncate(m.last_message, 34) || m.location || 'No messages yet'}</div>
+      </div>
+    </button>
+  `).join('');
+  list.querySelectorAll('.convo-item').forEach(item => {
+    item.onclick = () => {
+      switchToMatch(item.dataset.id);
+      closeMobilePanels();
+    };
+  });
+}
+
+async function refreshConvoList() {
+  try {
+    const matches = await api('/api/demo/matches');
+    renderConvoList(matches);
+  } catch (e) {
+    console.error('failed to load conversations', e);
+    document.getElementById('convoList').innerHTML = '<div class="convo-empty">Couldn’t load conversations.</div>';
+  }
+}
+
+async function switchToMatch(matchId) {
+  context = await api(`/api/demo/context?match_id=${encodeURIComponent(matchId)}`);
+  localStorage.setItem(LAST_MATCH_KEY, context.match_id);
+  renderHeaderAndProfiles();
+  clearChips();
+  await loadHistory();
+  await refreshConvoList();
+}
+
+/* ---- Profile panels (right sidebar) ---- */
+
+function renderProfileFields(el, profile) {
+  el.innerHTML = `
+    <div class="profile-field"><span class="pf-label">Location</span><span class="pf-value">${profile.location || '—'}</span></div>
+    <div class="profile-field"><span class="pf-label">Community</span><span class="pf-value">${profile.religion_community || '—'}</span></div>
+    <div class="profile-field"><span class="pf-label">Hobbies</span><span class="pf-value">${(profile.hobbies || []).join(', ') || '—'}</span></div>
+    <div class="profile-field"><span class="pf-label">Values</span><span class="pf-value">${(profile.values || []).join(', ') || '—'}</span></div>
+    <div class="profile-field"><span class="pf-label">Bio</span><span class="pf-value">${profile.bio || '—'}</span></div>
+  `;
+}
+
+function renderHeaderAndProfiles() {
+  document.getElementById('matchName').textContent = context.match.name;
+  document.getElementById('matchAvatar').textContent = initials(context.match.name);
+  document.getElementById('matchAvatar').style.background = colorForName(context.match.name);
+  renderProfileFields(document.getElementById('matchProfileView'), context.match);
+  renderProfileFields(document.getElementById('youProfileView'), context.you);
+}
+
+function openYouEditForm() {
+  document.getElementById('youLocation').value = context.you.location || '';
+  document.getElementById('youCommunity').value = context.you.religion_community || '';
+  document.getElementById('youHobbies').value = (context.you.hobbies || []).join(', ');
+  document.getElementById('youValues').value = (context.you.values || []).join(', ');
+  document.getElementById('youBio').value = context.you.bio || '';
+  document.getElementById('youProfileView').style.display = 'none';
+  document.getElementById('youEditForm').style.display = 'grid';
+}
+
+function closeYouEditForm() {
+  document.getElementById('youProfileView').style.display = 'block';
+  document.getElementById('youEditForm').style.display = 'none';
+}
+
+async function saveYouProfile() {
+  const payload = {
+    location: document.getElementById('youLocation').value.trim() || null,
+    religion_community: document.getElementById('youCommunity').value.trim() || null,
+    hobbies: splitList(document.getElementById('youHobbies').value),
+    values: splitList(document.getElementById('youValues').value),
+    bio: document.getElementById('youBio').value.trim() || null,
+  };
+  const updated = await api('/api/demo/profile', {
+    method: 'PATCH',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(payload),
+  });
+  context.you = {...context.you, ...updated};
+  renderProfileFields(document.getElementById('youProfileView'), context.you);
+  closeYouEditForm();
+}
+
+/* ---- Add-profile modal ---- */
+
+function splitList(text) {
+  return text.split(',').map(s => s.trim()).filter(Boolean);
+}
+
+function openProfileModal() {
+  document.getElementById('profileModalOverlay').classList.add('open');
+}
+
+function closeProfileModal() {
+  document.getElementById('profileModalOverlay').classList.remove('open');
+  document.getElementById('pfError').style.display = 'none';
+}
+
+async function createProfile() {
+  const errorEl = document.getElementById('pfError');
+  errorEl.style.display = 'none';
+
+  const name = document.getElementById('pfName').value.trim();
+  if (!name) {
+    errorEl.textContent = 'Name is required.';
+    errorEl.style.display = 'block';
+    return;
+  }
+
+  const payload = {
+    name,
+    location: document.getElementById('pfLocation').value.trim() || null,
+    religion_community: document.getElementById('pfCommunity').value.trim() || null,
+    hobbies: splitList(document.getElementById('pfHobbies').value),
+    values: splitList(document.getElementById('pfValues').value),
+    bio: document.getElementById('pfBio').value.trim() || null,
+  };
+
+  try {
+    const created = await api('/api/demo/matches', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(payload),
+    });
+    for (const id of ['pfName', 'pfLocation', 'pfCommunity', 'pfHobbies', 'pfValues', 'pfBio']) {
+      document.getElementById(id).value = '';
+    }
+    closeProfileModal();
+    await switchToMatch(created.match_id);
+    closeMobilePanels();
+  } catch (e) {
+    errorEl.textContent = 'Could not create profile — please try again.';
+    errorEl.style.display = 'block';
+  }
+}
+
+/* ---- Settings ---- */
 
 async function loadSettings() {
   currentSettings = await api('/api/demo/settings');
@@ -408,6 +783,24 @@ async function patchSettings(fields) {
     body: JSON.stringify(fields),
   });
   renderSettingsPanel();
+}
+
+/* ---- Mobile panel toggles ---- */
+
+function closeMobilePanels() {
+  document.getElementById('sidebarLeft').classList.remove('open');
+  document.getElementById('sidebarRight').classList.remove('open');
+  document.getElementById('backdrop').classList.remove('open');
+}
+
+function openLeftPanel() {
+  document.getElementById('sidebarLeft').classList.add('open');
+  document.getElementById('backdrop').classList.add('open');
+}
+
+function openRightPanel() {
+  document.getElementById('sidebarRight').classList.add('open');
+  document.getElementById('backdrop').classList.add('open');
 }
 
 function init() {
@@ -451,14 +844,43 @@ function init() {
   document.querySelectorAll('.tone-chip').forEach((chip) => {
     chip.onclick = () => patchSettings({tone_preference: chip.dataset.tone});
   });
+
+  document.getElementById('addProfileBtn').onclick = openProfileModal;
+  document.getElementById('pfCancel').onclick = closeProfileModal;
+  document.getElementById('pfCancel2').onclick = closeProfileModal;
+  document.getElementById('pfCreate').onclick = createProfile;
+
+  document.getElementById('editYouBtn').onclick = openYouEditForm;
+  document.getElementById('youCancelBtn').onclick = closeYouEditForm;
+  document.getElementById('youSaveBtn').onclick = saveYouProfile;
+
+  document.getElementById('openLeftBtn').onclick = openLeftPanel;
+  document.getElementById('closeLeftBtn').onclick = closeMobilePanels;
+  document.getElementById('openRightBtn').onclick = openRightPanel;
+  document.getElementById('closeRightBtn').onclick = closeMobilePanels;
+  document.getElementById('backdrop').onclick = closeMobilePanels;
 }
 
 (async function start() {
   init();
-  context = await api('/api/demo/context');
-  document.getElementById('matchName').textContent = context.match.name;
+
+  const savedMatchId = localStorage.getItem(LAST_MATCH_KEY);
+  if (savedMatchId) {
+    try {
+      context = await api(`/api/demo/context?match_id=${encodeURIComponent(savedMatchId)}`);
+    } catch (e) {
+      context = null;
+    }
+  }
+  if (!context) {
+    context = await api('/api/demo/context');
+  }
+  localStorage.setItem(LAST_MATCH_KEY, context.match_id);
+
+  renderHeaderAndProfiles();
   await loadHistory();
   await loadSettings();
+  await refreshConvoList();
 })();
 </script>
 </body>

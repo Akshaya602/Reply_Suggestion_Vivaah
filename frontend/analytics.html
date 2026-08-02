@@ -57,6 +57,16 @@
   .chart .bar-col{flex:1; display:flex; flex-direction:column; align-items:center; gap:4px;}
   .chart .bar{width:100%; background:var(--accent); border-radius:3px 3px 0 0; opacity:0.85; min-height:2px;}
   .chart .bar-label{font-size:0.6rem; color:var(--ink-faint); white-space:nowrap;}
+
+  .reasons{font-size:0.72rem; color:var(--crit);}
+  .queue-actions{display:flex; gap:6px; white-space:nowrap;}
+  .queue-actions button{
+    font-size:0.72rem; font-weight:700; border-radius:7px; border:1px solid var(--border);
+    padding:5px 10px; cursor:pointer; background:var(--surface-2); color:var(--ink);
+  }
+  .queue-actions button.approve{color:var(--accent-ink); border-color:var(--accent);}
+  .queue-actions button.block{color:var(--crit); border-color:var(--crit);}
+  .queue-actions button:disabled{opacity:0.5; cursor:default;}
 </style>
 </head>
 <body>
@@ -88,6 +98,11 @@
       <h2>LLM tone performance (worst first — where prompt work helps most)</h2>
       <div class="wrap-x"><table id="toneTable"></table></div>
     </div>
+  </div>
+
+  <div class="panel">
+    <h2>Safety review queue</h2>
+    <div class="wrap-x"><table id="queueTable"></table></div>
   </div>
 </div>
 
@@ -177,6 +192,55 @@ function renderToneTable(rows) {
   `;
 }
 
+function fmtTime(iso) {
+  return new Date(iso).toLocaleString();
+}
+
+async function loadQueue() {
+  const res = await fetch('/api/safety/queue');
+  const rows = await res.json();
+  renderQueueTable(rows);
+}
+
+function renderQueueTable(rows) {
+  const table = document.getElementById('queueTable');
+  if (rows.length === 0) {
+    table.outerHTML = '<div class="empty" id="queueTable">Nothing flagged for review right now.</div>';
+    return;
+  }
+  table.innerHTML = `
+    <tr><th>Text</th><th>Reasons</th><th>Type / Tier</th><th>Flagged</th><th>Action</th></tr>
+    ${rows.map(r => `
+      <tr data-id="${r.id}">
+        <td>${r.text}</td>
+        <td class="reasons">${r.safety_reasons.join(', ')}</td>
+        <td>${r.type} / ${r.tier}</td>
+        <td>${fmtTime(r.created_at)}</td>
+        <td class="queue-actions">
+          <button class="approve" data-action="pass" data-id="${r.id}">Approve</button>
+          <button class="block" data-action="blocked" data-id="${r.id}">Block</button>
+        </td>
+      </tr>`).join('')}
+  `;
+}
+
+async function resolveQueueItem(id, status, button) {
+  const row = button.closest('tr');
+  row.querySelectorAll('button').forEach(b => b.disabled = true);
+  await fetch(`/api/safety/queue/${id}/resolve`, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({status}),
+  });
+  await loadQueue();
+}
+
+document.addEventListener('click', (e) => {
+  const button = e.target.closest('.queue-actions button');
+  if (!button) return;
+  resolveQueueItem(button.dataset.id, button.dataset.action, button);
+});
+
 (async function start() {
   const res = await fetch('/api/analytics/summary');
   const summary = await res.json();
@@ -185,6 +249,7 @@ function renderToneTable(rows) {
   renderTrendChart(summary.weekly_trend);
   renderPatternTable(summary.pattern_performance);
   renderToneTable(summary.tone_performance);
+  await loadQueue();
 })();
 </script>
 </body>

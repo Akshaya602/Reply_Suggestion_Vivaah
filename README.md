@@ -17,7 +17,6 @@ This repo was built phase by phase (0–9), each phase backed by real automated 
 - [API reference](#api-reference)
 - [Testing](#testing)
 - [Known limitations](#known-limitations)
-- [Legacy files](#legacy-files)
 - [Build history (phases 0–9)](#build-history-phases-0-9)
 
 ## Tech stack
@@ -57,7 +56,7 @@ Detects matches that have gone quiet and offers a low-pressure topic nudge — t
 Independent toggles for reply suggestions and nudges, plus a tone preference — read fresh on every request, so flipping a toggle takes effect on the very next message with no restart.
 
 ### 4. Analytics dashboard (`/analytics`)
-Real numbers computed from logged suggestions/feedback: acceptance rate by feature and tier, reinitiation acceptance rate, safety-flag rate, a week-over-week trend, and two ranked tables — which retrieval patterns are actually landing (candidates to promote/demote) and which LLM tone has the worst edit rate (where prompt work would help most).
+Real numbers computed from logged suggestions/feedback: acceptance rate by feature and tier, reinitiation acceptance rate, safety-flag rate, a week-over-week trend, and two ranked tables — which retrieval patterns are actually landing (candidates to promote/demote) and which LLM tone has the worst edit rate (where prompt work would help most). The same page also surfaces the **safety review queue** — every `flagged` suggestion (premature intimacy, fabricated facts) with an Approve/Block action, backed by `GET /api/safety/queue` and `POST /api/safety/queue/{id}/resolve`.
 
 ### 5. Ops hardening
 A Redis-backed profile cache with hit-rate stats, a rate limiter on the two LLM-triggering endpoints, a safety-queue backlog check, per-tier latency budgets, and a load test proving the silence-check scheduler's own throughput.
@@ -162,41 +161,53 @@ Redis holds a sorted set (`vivaah:silence_schedule`) of `match_id → next-reche
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/) (for local MongoDB + Redis) — must be **running** before you start the app or tests
 - A [Gemini API key](https://ai.google.dev/) (free tier works; see the note on quotas below)
 
-### Setup
+### Steps to run the app
 
-```bash
-git clone <this-repo>
-cd Reply_suggestion_Vivaah
-pip install -r requirements.txt
-```
+1. **Clone and install dependencies**
 
-Copy the environment template and add your key:
+   ```bash
+   git clone <this-repo>
+   cd Reply_suggestion_Vivaah
+   pip install -r requirements.txt
+   ```
 
-```bash
-cp .env.example .env
-```
+2. **Create your `.env` file**
 
-Edit `.env` and set `GEMINI_API_KEY`. The Mongo/Redis URLs already default to what `docker-compose.yml` exposes, so you don't need to change those for local development.
+   ```bash
+   cp .env.example .env
+   ```
 
-Start MongoDB and Redis:
+   Open `.env` and set `GEMINI_API_KEY`. The `MONGODB_URI` / `REDIS_URL` values already match what `docker-compose.yml` exposes, so leave those as-is for local development.
 
-```bash
-docker compose up -d
-```
+3. **Start MongoDB + Redis** (open Docker Desktop first if it isn't already running)
+
+   ```bash
+   docker compose up -d
+   ```
+
+4. **Start the FastAPI server**
+
+   ```bash
+   python -m uvicorn api.main:app --host 127.0.0.1 --port 8000
+   ```
+
+5. **Open the app** — see the links below.
+
+To stop: `Ctrl+C` the uvicorn process, then `docker compose down` (add `-v` to also wipe the local Mongo/Redis data volumes).
 
 ## Running the app
 
-```bash
-python -m uvicorn api.main:app --host 127.0.0.1 --port 8000
-```
+Once uvicorn is up, open:
 
-Then open:
-
-- **http://127.0.0.1:8000** — the chat demo. There's no real auth/matching yet, so it seeds one fixed demo match ("You" vs. a profile named "Ananya") the first time it's loaded. Use the quick-pick buttons (or the free-text field) to simulate a message *from* her — that's what triggers the suggestion chips. Your own composer at the bottom sends as "You" and never triggers suggestions for yourself (that's the recipient's job, correctly, per how the pipeline works). There's also a button to simulate the conversation going quiet, which shows the reinitiation card.
+- **http://127.0.0.1:8000** — the chat demo, laid out as three panes: a **conversation list** on the left, the **chat** in the middle, and the active match's **full profile** (plus your own, editable) on the right. There's no real auth/matching yet, so it seeds one fixed demo match ("You" vs. a profile named "Ananya") the first time it's loaded. Use the quick-pick buttons (or the free-text field) to simulate a message *from* them — that's what triggers the suggestion chips. Your own composer at the bottom sends as "You" and never triggers suggestions for yourself (that's the recipient's job, correctly, per how the pipeline works). There's also a button to simulate the conversation going quiet, which shows the reinitiation card. On narrow screens the left/right panes collapse into slide-over panels (hamburger / profile icons in the header).
 - **http://127.0.0.1:8000/analytics** — the dashboard, populated from whatever you've generated by using the chat demo (and by the test suite, if you've run it against the same Mongo instance).
 - **http://127.0.0.1:8000/api/ops/health** — raw JSON ops health check (cache hit rate, safety-queue backlog).
 
 Settings (the gear icon) let you toggle reply suggestions / nudges and change tone — changes apply immediately, no restart needed.
+
+### Testing against multiple profiles
+
+The left pane lists every conversation "You" have; the **+** button opens a form to add a new match persona (name, location, community, hobbies, values, bio) and immediately starts a brand-new, empty conversation with it — the easiest way to confirm the pipeline works end-to-end from scratch: create a profile, send a simulated message, watch the suggestion chips appear grounded in what you just entered. Click any conversation in the list to switch to it; your last-selected conversation is remembered (`localStorage`) across page reloads. The right pane shows the full profile (location/community/hobbies/values/bio) of whoever you're chatting with, **and** your own profile with an edit (pencil) button — since the "You" side of every prompt (LLM tone/style, reinitiation grounding) is just as real as the match's, you can edit it the same way. Every profile is a real `users`/`profiles`/`matches` document, so what you enter actually feeds the LLM prompt, the fabricated-fact checker, and reinitiation topic grounding — not just cosmetic.
 
 ## API reference
 
@@ -204,13 +215,18 @@ Settings (the gear icon) let you toggle reply suggestions / nudges and change to
 |---|---|---|
 | `GET` | `/` | Chat demo page |
 | `GET` | `/analytics` | Analytics dashboard page |
-| `GET` | `/api/demo/context` | Idempotently seeds/returns the demo match + user ids |
+| `GET` | `/api/demo/context` | Idempotently seeds/returns the fixed demo match + full profiles for both sides; pass `?match_id=` to fetch a specific conversation's context instead |
+| `GET` | `/api/demo/matches` | List every match "You" has, with the other person's profile summary + last message (for the conversation list) |
+| `POST` | `/api/demo/matches` | Create a new persona (name, location, community, hobbies, values, bio) matched against "You", for testing against different profiles |
+| `PATCH` | `/api/demo/profile` | Update "You"'s own profile (location, community, hobbies, values, bio) |
 | `GET` | `/api/matches/{match_id}/messages` | Message history for a match |
 | `POST` | `/api/messages` | Send a message; `want_suggestions: true` runs the full reply pipeline |
 | `POST` | `/api/suggestions/{id}/feedback` | Log `used` / `edited` / `ignored` for a shown suggestion |
 | `POST` | `/api/demo/trigger-reinitiation` | Demo-only: force-generate a reinitiation nudge, bypassing the real threshold/cooldown checks |
 | `GET` / `PATCH` | `/api/demo/settings` | Read/update the demo user's toggles and tone preference |
 | `GET` | `/api/analytics/summary` | All analytics metrics in one payload |
+| `GET` | `/api/safety/queue` | List suggestions currently `flagged` for human review |
+| `POST` | `/api/safety/queue/{id}/resolve` | Resolve a flagged suggestion to `pass` (approve) or `blocked` (reject) |
 | `GET` | `/api/ops/health` | Cache stats + safety-queue backlog status |
 
 `POST /api/messages` and `POST /api/demo/trigger-reinitiation` are rate-limited (30 requests/60s per client IP) since they can trigger an LLM call.
@@ -235,10 +251,6 @@ Being upfront about what this is and isn't:
 - **Safety filter is a seed-stage heuristic, not a production moderation system.** The toxicity/intimacy/scam pattern lists and the fabricated-fact checker are deliberately narrow starting points (documented in `safety/rules.py` and `safety/fact_check.py`), meant to be expanded as real flagged data accumulates — not a claim of completeness.
 - **Analytics and the load test are demo-scale.** Metrics are computed in Python over the full `suggestions`/`feedback` collections (fine at hundreds–low-thousands of documents); real production volume would want proper Mongo aggregation pipelines. The load test's ~20 matches/sec is a measured number for this single-process implementation, not a production capacity guarantee.
 - **No alert delivery.** `ops/alerts.py` detects when the safety-review queue crosses a threshold; wiring that into a real paging system (Slack/email/PagerDuty) is a deployment-specific step this project doesn't do, since no such credentials exist here.
-
-## Legacy files
-
-`main.py`, `smart_reply_system.py`, `dialogue_tracker.py`, `utils.py`, `train_classifier.py`, `train_reward_model.py`, and the `new_*_examples.csv` / `logs/` / `conversation_history/` paths are a **pre-existing CLI prototype** that predates this rebuild — a terminal chat script using Groq, spaCy, and a separate rule-based engine. It was audited early on (see build history below) and deliberately left untouched throughout the rebuild rather than merged in, since retiring it properly is its own scoped task. It still runs standalone (`python main.py`) if you want to see the original approach, but it doesn't share any code or data with the FastAPI app above.
 
 ## Build history (phases 0–9)
 

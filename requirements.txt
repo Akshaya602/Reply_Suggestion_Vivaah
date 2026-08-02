@@ -1,17 +1,5 @@
 numpy
-scikit-learn
-spacy
-transformers==4.36.2
 sentence-transformers==2.3.1
-keybert==0.8.0
-langchain
-langchain_groq
-python-dotenv
-groq
-pandas
-datasets
-torch
-accelerate
 faiss-cpu
 motor
 redis
@@ -22,3 +10,4 @@ google-genai
 fastapi
 uvicorn
 httpx
+python-dotenv

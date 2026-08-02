@@ -3,15 +3,26 @@ from pathlib import Path
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.responses import FileResponse
 
-from api.demo_data import get_or_create_demo_context
+from api.demo_data import (
+    create_demo_match,
+    get_demo_context_for_match,
+    get_or_create_demo_context,
+    list_demo_matches,
+    update_you_profile,
+)
 from api.schemas import (
+    CreateDemoMatchRequest,
+    DemoMatchOut,
     FeedbackRequest,
+    FlaggedSuggestionOut,
     MessageOut,
+    ResolveSafetyStatusRequest,
     SendMessageRequest,
     SendMessageResponse,
     SettingsOut,
     SuggestionOut,
     TriggerReinitiationRequest,
+    UpdateProfileRequest,
     UpdateSettingsRequest,
 )
 from analytics.metrics import (
@@ -22,8 +33,15 @@ from analytics.metrics import (
     get_pattern_performance,
     get_tone_performance,
 )
-from db.models import Message, TonePreference
-from db.repositories import add_message, get_messages, get_user, update_user_settings
+from db.models import Message, SafetyStatus, TonePreference
+from db.repositories import (
+    add_message,
+    get_messages,
+    get_user,
+    list_flagged_suggestions,
+    resolve_suggestion_safety_status,
+    update_user_settings,
+)
 from ops.alerts import check_safety_queue_backlog
 from ops.cache import get_cache_stats
 from ops.rate_limit import rate_limit_dependency
@@ -59,8 +77,43 @@ async def analytics_summary():
 
 
 @app.get("/api/demo/context")
-async def demo_context():
-    return await get_or_create_demo_context()
+async def demo_context(match_id: str | None = None):
+    if match_id is None:
+        return await get_or_create_demo_context()
+    try:
+        return await get_demo_context_for_match(match_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@app.get("/api/demo/matches", response_model=list[DemoMatchOut])
+async def demo_matches():
+    return await list_demo_matches()
+
+
+@app.post("/api/demo/matches", response_model=DemoMatchOut)
+async def add_demo_match(payload: CreateDemoMatchRequest):
+    context = await create_demo_match(
+        payload.name,
+        {
+            "location": payload.location,
+            "religion_community": payload.religion_community,
+            "hobbies": payload.hobbies,
+            "values": payload.values,
+            "bio": payload.bio,
+        },
+    )
+    return DemoMatchOut(
+        match_id=context["match_id"],
+        name=context["match"]["name"],
+        location=payload.location,
+        hobbies=payload.hobbies,
+    )
+
+
+@app.patch("/api/demo/profile")
+async def patch_demo_profile(payload: UpdateProfileRequest):
+    return await update_you_profile(payload.model_dump(exclude_none=True))
 
 
 @app.get("/api/matches/{match_id}/messages", response_model=list[MessageOut])
@@ -87,6 +140,36 @@ async def suggestion_feedback(suggestion_id: str, payload: FeedbackRequest):
         await record_suggestion_outcome(suggestion_id, payload.action)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return {"status": "ok"}
+
+
+@app.get("/api/safety/queue", response_model=list[FlaggedSuggestionOut])
+async def safety_queue():
+    flagged = await list_flagged_suggestions()
+    return [
+        FlaggedSuggestionOut(
+            id=s.id,
+            match_id=s.match_id,
+            target_user_id=s.target_user_id,
+            type=s.type.value,
+            tier=s.tier.value,
+            text=s.text,
+            safety_reasons=s.safety_reasons,
+            created_at=s.created_at,
+        )
+        for s in flagged
+    ]
+
+
+@app.post("/api/safety/queue/{suggestion_id}/resolve")
+async def resolve_safety_queue_item(suggestion_id: str, payload: ResolveSafetyStatusRequest):
+    try:
+        new_status = SafetyStatus(payload.status)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=f"Invalid status: {payload.status}") from exc
+    if new_status not in (SafetyStatus.pass_, SafetyStatus.blocked):
+        raise HTTPException(status_code=400, detail="status must be 'pass' or 'blocked'")
+    await resolve_suggestion_safety_status(suggestion_id, new_status)
     return {"status": "ok"}
 
 

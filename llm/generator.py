@@ -28,6 +28,14 @@ def _format_style_examples(examples: list[str]) -> str:
     return f"Here are some messages this person has written before, to match their style:\n{bullet_list}"
 
 
+def _format_conversation_history(history_lines: list[str]) -> str:
+    if not history_lines:
+        return "This is the first message in the conversation — there's no prior history."
+    return "Conversation so far, oldest to newest (the match's latest message is listed separately below):\n" + "\n".join(
+        history_lines
+    )
+
+
 def generate_reply_candidates(
     message_text: str,
     requester_profile: dict,
@@ -35,8 +43,14 @@ def generate_reply_candidates(
     requester_style_examples: Optional[list[str]] = None,
     tone: str = "warm",
     k: int = 2,
+    conversation_history: Optional[list[str]] = None,
 ) -> dict:
     """Generates k reply suggestions for `message_text` via the LLM tier.
+
+    `conversation_history` is the recent back-and-forth (e.g. ["You: ...", "Them: ..."], oldest first,
+    NOT including `message_text` itself) so the model replies to the actual conversation instead of a
+    single message in isolation — without it, suggestions can re-ask questions that were already
+    answered or ignore what the match just revealed.
 
     Returns {"tier": "llm", "candidates": [...]} on success, or {"tier": "fallback", "candidates": [...]}
     if Gemini is unavailable or returns something unusable.
@@ -54,7 +68,12 @@ paragraph, never presumptuous about the relationship's future.
 
 {_format_style_examples(requester_style_examples or [])}
 
-The match just sent this message: "{message_text}"
+{_format_conversation_history(conversation_history or [])}
+
+The match just sent this new message: "{message_text}"
+
+Reply to what was actually just said, using the conversation above for context. Do not repeat or \
+re-ask a question that's already been asked and answered earlier in the conversation.
 
 Respond in JSON with a key "suggestions" containing a list of exactly {k} short reply strings."""
 

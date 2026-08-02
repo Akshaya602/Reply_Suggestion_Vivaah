@@ -7,6 +7,7 @@ from db.repositories import (
     get_feedback_for_suggestion,  # noqa: F401 (re-exported for convenience/tests)
     get_match,
     get_messages_by_sender,
+    get_recent_messages,
     get_user,
     mark_suggestion_shown,
     record_feedback,
@@ -71,8 +72,20 @@ async def handle_incoming_message(match_id: str, sender_id: str, message_text: s
 
     tier_result = get_reply_candidates(message_text, k=k)
     if tier_result["tier"] == "needs_llm":
+        # The message just added by add_message() above is the most recent entry — exclude it here
+        # since it's passed separately as message_text; everything before it is prior context.
+        recent = await get_recent_messages(match_id, limit=9)
+        history_lines = [
+            f"You: {m.text}" if m.sender_id == recipient_id else f"Them: {m.text}" for m in recent[:-1]
+        ]
         tier_result = generate_reply_candidates(
-            message_text, requester_profile_dict, target_profile_dict, style_examples, tone=tone, k=k
+            message_text,
+            requester_profile_dict,
+            target_profile_dict,
+            style_examples,
+            tone=tone,
+            k=k,
+            conversation_history=history_lines,
         )
 
     normalized = _normalize(tier_result)
