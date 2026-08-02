@@ -2,7 +2,7 @@
 
 A matrimonial-chat assistant with two capabilities: **reply suggestions** (help you respond to an incoming message) and **silence reinitiation** (gently nudge a match's conversation back to life after it's gone quiet). Both run through the same retrieval → LLM → safety pipeline, are fully gated by user settings, and ship with a working chat UI, an analytics dashboard, and ops instrumentation — not just a backend proof of concept.
 
-This repo was built phase by phase (0–9), each phase backed by real automated tests and a live browser walkthrough before being marked done. The phase-wise build log is summarized at the bottom of this file.
+This repo was built phase by phase (0–10), each phase backed by real automated tests and a live browser walkthrough before being marked done. The phase-wise build log is summarized at the bottom of this file.
 
 ## Table of contents
 
@@ -17,7 +17,7 @@ This repo was built phase by phase (0–9), each phase backed by real automated 
 - [API reference](#api-reference)
 - [Testing](#testing)
 - [Known limitations](#known-limitations)
-- [Build history (phases 0–9)](#build-history-phases-0-9)
+- [Build history (phases 0–10)](#build-history-phases-0-10)
 
 ## Tech stack
 
@@ -77,8 +77,8 @@ flowchart LR
     E -- flagged/blocked --> G[Persisted, never shown\nenters review queue]
 ```
 
-- **Retrieval tier** (`retrieval/`) — a curated pattern bank embedded with `all-MiniLM-L6-v2`, searched via an in-memory FAISS `IndexFlatIP`. Cheap, instant, no network call.
-- **LLM tier** (`llm/`) — Gemini (`gemini-2.5-flash`), prompted with both profiles, tone, and few-shot style examples. Falls back to a static tone-appropriate reply if the call fails for any reason.
+- **Retrieval tier** (`retrieval/`) — a curated pattern bank embedded with `all-MiniLM-L6-v2`, searched via an in-memory FAISS `IndexFlatIP`. Cheap, instant, no network call. Two guardrails keep it from firing when it shouldn't: messages that look like a question (trailing `?` or a leading interrogative word) skip the bank entirely and go straight to the LLM tier, since a static pattern list can list things to ask but can never answer something specific; and the confidence threshold for replies is `0.55` (not the reinitiation tier's `0.40`), so ambiguous short messages fall through to the LLM tier instead of matching a topically-similar but contextually-wrong canned line.
+- **LLM tier** (`llm/`) — Gemini (`gemini-2.5-flash`), prompted with both profiles, tone, few-shot style examples, **and the last ~8 messages of the actual conversation** (labeled `You:`/`Them:`) so replies respond to what was actually just said instead of treating each message as if it's the first one — plus an explicit instruction not to re-ask a question that's already been answered earlier in the thread. Falls back to a static tone-appropriate reply if the call fails for any reason.
 - **Safety filter** (`safety/`) — regex-based toxicity/premature-intimacy/scam checks (block outright) plus a fabricated-fact heuristic cross-checking claims against the real profile (flag for human review).
 - **Orchestration** (`orchestrator/`) — `reply_service.py` and `reinitiation_service.py` wire the tiers + safety filter + persistence together; `common.py` holds the shared candidate-normalization/persistence logic both use.
 - **Data layer** (`db/`) — MongoDB via Motor (async) for users/profiles/matches/messages/suggestions/feedback; Redis for the silence-check schedule and the profile cache.
@@ -108,8 +108,8 @@ Redis holds a sorted set (`vivaah:silence_schedule`) of `match_id → next-reche
 2. **Persist + reschedule.** The message is saved (`db/repositories.add_message`), which also updates the match's `last_message_at`; the silence-check schedule is refreshed so this match doesn't get nudged while it's clearly active.
 3. **Gate check.** If recipient A has turned reply suggestions off (`Settings`), the pipeline stops here and returns `tier: "disabled"` — no retrieval, no LLM call, nothing generated.
 4. **Gather context.** Both profiles are fetched (through the Redis-backed cache), plus A's last 5 messages in this match (writing-style few-shot examples) and A's tone preference.
-5. **Retrieval tier.** The incoming text is embedded and matched against the FAISS pattern bank. A confident hit (cosine similarity above threshold) short-circuits straight to safety — no network call, sub-200ms.
-6. **LLM tier (only if retrieval wasn't confident).** Gemini is prompted with both profiles, A's tone, A's writing style, and the incoming message; asked for 1–3 short reply strings in JSON. Any failure (quota, network, malformed response) falls back to a static, tone-appropriate reply instead of erroring out.
+5. **Retrieval tier.** If the incoming text looks like a question, this tier is skipped entirely (see Architecture above). Otherwise the text is embedded and matched against the FAISS pattern bank; a confident hit (cosine similarity ≥ 0.55) short-circuits straight to safety — no network call, sub-200ms.
+6. **LLM tier (only if retrieval wasn't confident, or was skipped for a question).** The recipient's last ~8 conversation messages (both sides) are fetched separately from the style examples and formatted as a labeled transcript. Gemini is prompted with both profiles, A's tone, A's writing style, that transcript, and the incoming message; asked for 1–3 short reply strings in JSON, with an explicit instruction to use the transcript for context and not repeat an already-answered question. Any failure (quota, network, malformed response) falls back to a static, tone-appropriate reply instead of erroring out.
 7. **Safety filter.** Every candidate — from whichever tier produced it — is checked for toxicity/scam patterns (→ `blocked`), premature intimacy or a fabricated claim about B's profile (→ `flagged`), or neither (→ `pass`).
 8. **Persist everything, show only what passed.** All candidates are written to `suggestions` regardless of status (so flagged/blocked ones still enter the review queue); only `pass` ones are marked `shown_at` and returned to A as chips.
 9. **A acts on a chip (or doesn't).** Clicking a chip fills the composer (still editable); sending logs `used` (sent verbatim) or `edited` (changed first); the chips not picked, or all of them if dismissed, are logged `ignored`. This is what the analytics dashboard reads back.
@@ -134,6 +134,9 @@ Redis holds a sorted set (`vivaah:silence_schedule`) of `match_id → next-reche
 - **Redis as a hint, not a source of truth.** The silence-check schedule tells the sweep *when to look*, but every decision (threshold, cooldown, stop-after-ignored, directionality, settings gate) is re-derived from MongoDB at check time — so a stale or approximate schedule entry can never cause an incorrect nudge.
 - **Settings checked live, never cached.** Both pipelines read `reply_suggestions_enabled`/`nudges_enabled` fresh from Mongo on every call, so toggling a setting takes effect on the very next event with no restart or cache invalidation to think about.
 - **Audit trail over silent dropping.** Every generated candidate is persisted regardless of safety verdict — blocked and flagged ones just never get `shown_at` set — so the review queue and analytics have a complete record, not just the happy path.
+- **A static pattern bank can't answer a question, so it shouldn't try.** Early testing showed a real message like "do you have any plans this weekend?" matching near-verbatim to the bank's `simple_question_back` category — which is questions to *ask*, not answers — producing suggestions that fired an unrelated question straight back instead of answering. Any incoming text that looks like a question now bypasses retrieval unconditionally and goes to the LLM tier, which can actually reason about what's being asked.
+- **A reply prompt without conversation history is a reply to nothing.** The LLM tier originally saw only the single incoming message plus profiles — it had no idea what had already been said, so it would re-ask questions the recipient had already answered or ignore a detail the match had just revealed. The fix was to pass the recent back-and-forth (not just the recipient's own messages, which are still used separately for *style*) as an explicit transcript, plus a direct instruction not to repeat ground already covered.
+- **Retrieval's confidence bar reflects what it's allowed to be wrong about.** Raising the reply threshold from 0.40 to 0.55 was a deliberate trade: retrieval candidates are context-free canned text, so it should only ever fire when the match is close enough that context barely matters ("thanks!", "haha same") — anything more ambiguous is cheap insurance to route to a tier that can actually read the conversation.
 
 ## Project structure
 
@@ -245,16 +248,16 @@ The suite includes a load test (`tests/test_load_silence_sweep.py`) that seeds ~
 
 Being upfront about what this is and isn't:
 
-- **Single fixed demo match, no real auth/matching.** There's no account system or match-discovery flow — the whole pipeline is real, but there's only ever one "You vs. Ananya" pair in the demo UI.
+- **One demo identity, no real auth/matching.** There's no account system, login, or match-discovery flow — "You" is a single fixed identity, and while you can now create and switch between multiple match personas (see "Testing against multiple profiles" above) to exercise the pipeline against different profiles, none of it is gated by real authentication.
 - **Docker Desktop doesn't auto-start.** If Mongo/Redis connections fail, it's almost always because Docker Desktop's engine isn't running — open it and `docker compose up -d` again.
 - **Gemini free-tier quotas are real.** You may occasionally see a `429 RESOURCE_EXHAUSTED` on the LLM tier — the code falls back to a static tone-appropriate reply automatically when this happens, and analytics/tests treat `fallback` as an acceptable outcome alongside `llm`.
 - **Safety filter is a seed-stage heuristic, not a production moderation system.** The toxicity/intimacy/scam pattern lists and the fabricated-fact checker are deliberately narrow starting points (documented in `safety/rules.py` and `safety/fact_check.py`), meant to be expanded as real flagged data accumulates — not a claim of completeness.
 - **Analytics and the load test are demo-scale.** Metrics are computed in Python over the full `suggestions`/`feedback` collections (fine at hundreds–low-thousands of documents); real production volume would want proper Mongo aggregation pipelines. The load test's ~20 matches/sec is a measured number for this single-process implementation, not a production capacity guarantee.
 - **No alert delivery.** `ops/alerts.py` detects when the safety-review queue crosses a threshold; wiring that into a real paging system (Slack/email/PagerDuty) is a deployment-specific step this project doesn't do, since no such credentials exist here.
 
-## Build history (phases 0–9)
+## Build history (phases 0–10)
 
-This project was built in ten reviewed phases, each with its own tests and a live verification pass:
+This project was built in eleven reviewed phases, each with its own tests and a live verification pass:
 
 | Phase | What it added |
 |---|---|
@@ -268,3 +271,4 @@ This project was built in ten reviewed phases, each with its own tests and a liv
 | 7 | Settings (toggles + tone), gating both pipelines |
 | 8 | Analytics dashboard + the `pattern_id`/`category`/`tone` tracking that makes it meaningful |
 | 9 | Caching, rate limiting, safety-backlog alerting, latency budgets, scheduler load test |
+| 10 | Retired the pre-existing CLI prototype and its unused deps; exposed the safety review queue (API + dashboard panel) that already existed in the repository layer but was unreachable; added multi-profile support (create/list/switch personas, editable "You" profile) with a redesigned 3-pane chat UI and SVG icons; fixed three reply-quality issues — conversation history now reaches the LLM prompt, incoming questions always route to the LLM tier, and the retrieval confidence threshold was raised from 0.40 to 0.55 |
